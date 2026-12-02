@@ -1,0 +1,4 @@
+dist/
+package-lock.json
+# Fixtures are test input; their exact bytes matter.
+test/fixtures/

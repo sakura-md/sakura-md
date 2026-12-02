@@ -1,0 +1,4 @@
+# Text is stored with LF; the build writes CRLF where Windows tools expect it.
+* text=auto eol=lf
+*.bmp binary
+*.zip binary

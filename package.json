@@ -1,0 +1,62 @@
+{
+  "name": "sakura-md",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Markdown plugin for Sakura Editor: heading outline, GFM table formatter and a text reader view, all inside the editor.",
+  "license": "MIT",
+  "author": "tommykey0925",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tommykey0925/sakura-md.git"
+  },
+  "bugs": {
+    "url": "https://github.com/tommykey0925/sakura-md/issues"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "lint": "eslint . && prettier --check .",
+    "format": "prettier --write .",
+    "test": "node --test \"test/unit/**/*.test.js\"",
+    "test:jscript": "node scripts/test-jscript.mjs",
+    "test:sakura": "node scripts/test-sakura.mjs",
+    "check": "npm run lint && npm test && npm run build && npm run test:jscript"
+  },
+  "dependencies": {
+    "array.from": "^1.1.6",
+    "array.prototype.at": "^1.2.0",
+    "array.prototype.concat": "^1.0.6",
+    "es-map": "^2.0.1",
+    "es5-shim": "^4.6.7",
+    "function.prototype.name": "^1.2.0",
+    "markdown-it": "^14.3.3",
+    "string.fromcodepoint": "^1.0.3",
+    "string.prototype.at": "^1.0.6",
+    "string.prototype.startswith": "^1.0.1"
+  },
+  "devDependencies": {
+    "@babel/core": "^8.1.5",
+    "@babel/plugin-transform-jscript": "^8.1.5",
+    "@babel/plugin-transform-member-expression-literals": "^8.1.5",
+    "@babel/plugin-transform-property-literals": "^8.1.5",
+    "@babel/plugin-transform-reserved-words": "^8.1.5",
+    "@babel/preset-env": "^8.1.5",
+    "@eslint/js": "^10.0.1",
+    "@rollup/plugin-commonjs": "^29.0.3",
+    "@rollup/plugin-inject": "^5.0.5",
+    "@rollup/plugin-node-resolve": "^16.0.3",
+    "acorn": "^8.19.0",
+    "babel-plugin-polyfill-es-shims": "^1.0.0",
+    "commonmark-spec": "^0.31.2",
+    "eslint": "^10.16.0",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.1",
+    "rollup": "^4.69.3",
+    "rollup-plugin-license": "^3.7.2",
+    "string-width": "^9.0.0",
+    "yazl": "^3.3.1"
+  }
+}
