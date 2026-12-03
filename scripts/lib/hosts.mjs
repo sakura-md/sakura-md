@@ -6,7 +6,7 @@ import { spawn, spawnSync } from 'node:child_process';
 import { escapeNonAscii } from './ascii.mjs';
 
 export const SAKURA_EXE = process.env.SAKURA_EXE ?? 'C:\\Program Files (x86)\\sakura\\sakura.exe';
-const TEST_PROFILE = 'sakura-md-test';
+export const TEST_PROFILE = 'sakura-md-test';
 
 /** A JavaScript string literal that is valid ES3 and pure ASCII. */
 export function es3Literal(value) {
