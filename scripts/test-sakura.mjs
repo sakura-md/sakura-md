@@ -15,7 +15,7 @@ import { extractHeadings } from '../src/core/outline.js';
 import { formatTable, splitRow } from '../src/core/table.js';
 import { mapLine, renderReader } from '../src/core/reader.js';
 import { parseSession, pathKey } from '../src/core/reader-session.js';
-import { es3Literal, runSakuraMacro, SAKURA_EXE, TEST_PROFILE } from './lib/hosts.mjs';
+import { es3Literal, runSakuraMacro, SAKURA_EXE, sakuraProfileFolder, TEST_PROFILE } from './lib/hosts.mjs';
 import { MESSAGES } from './lib/plugin-files.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -301,7 +301,7 @@ function readIni(file) {
 function testReaderTypeImport(file) {
   // A profile of its own, started empty: every import adds a type to it.
   const profile = `${TEST_PROFILE}-import`;
-  const profileDir = path.join(process.env.APPDATA, 'sakura', profile);
+  const profileDir = sakuraProfileFolder(profile);
   fs.rmSync(profileDir, { recursive: true, force: true });
   const macroFile = path.join(work, 'type-list.macro.js');
   fs.writeFileSync(macroFile, 'Editor.TypeList();\r\nEditor.WinClose();\r\n');

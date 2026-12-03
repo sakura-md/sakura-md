@@ -23,11 +23,15 @@
 
 サクラエディタを使うテストは、専用のプロファイル `sakura-md-test`（`-PROF` オプション）で起動します。
 普段使っているサクラエディタの設定・履歴・開いているウィンドウには触れません。
-プロファイルの設定は `%APPDATA%\sakura\sakura-md-test\` に作られます。
+プロファイルの設定の置き場所は、サクラエディタと同じ規則で決まります（`sakuraProfileFolder`）。
+
+- インストーラーで入れた場合: `%APPDATA%\sakura\sakura-md-test\`（`sakura.exe.ini` の `MultiUser=1` による）
+- zip を展開して使う場合（CI）: `sakura.exe` と同じフォルダーの `sakura-md-test\`
 
 E2E テストは、リーダー表示の配色（`reader-type.ini` と `reader-type.en.ini`）も確かめます。
 利用者と同じ手順（タイプ別設定一覧 → インポート → 新規追加 → OK）でインポートし、追加されたタイプにファイルの設定がすべて入っていることを照合します。
 画面の操作は `scripts/lib/import-type.ps1` が行います。
+ダイアログやボタンは、表示言語によらないコントロール ID で探します（英語版の Windows では、サクラエディタも英語で表示されます）。
 インポートはタイプを追加するので、毎回空のプロファイル `sakura-md-test-import` で行います。
 テストの間、サクラエディタのダイアログが画面に出ます。
 
