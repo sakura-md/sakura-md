@@ -19,7 +19,10 @@ import { MESSAGES } from './lib/plugin-files.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PLUGIN = path.join(ROOT, 'dist/sakura-md');
-const work = fs.mkdtempSync(path.join(os.tmpdir(), 'sakura-md-e2e-'));
+// Sakura keeps a document's path as its long file name (CEditDoc::SetFilePathAndIcon), while
+// os.tmpdir() can be an 8.3 short path (as on GitHub's Windows runners). realpath gives the long
+// form, so paths reported by Sakura can be compared with the ones the test builds.
+const work = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'sakura-md-e2e-')));
 const resultFile = path.join(work, 'result.txt');
 
 function handler(file) {
