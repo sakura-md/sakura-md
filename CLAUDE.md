@@ -1,4 +1,4 @@
-# sakura-md
+# makuda
 
 サクラエディタ（Windows のテキストエディタ）用の Markdown プラグイン。
 プラグインは Windows Script Host の JScript（ECMAScript 3）で動く。ソースは ES モジュールで書き、ビルドで ES3 に変換する。

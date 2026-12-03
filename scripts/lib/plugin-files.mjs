@@ -10,7 +10,7 @@
 export const PLUGIN_ID = '{C1A56AE0-06AC-43FA-8D57-2855B8FFBEBD}';
 
 /** Folder name under Sakura's plugins folder, and the name of the plugin's option file. */
-export const PLUGIN_FOLDER = 'sakura-md';
+export const PLUGIN_FOLDER = 'makuda';
 
 /** Handler scripts: [Plug] / [Command] entry -> source entry module under src/plugin. */
 export const HANDLERS = [
@@ -22,7 +22,7 @@ export const HANDLERS = [
 const TEXT = {
   ja: {
     description: 'Markdown の見出しアウトライン、表の整形、リーダー表示',
-    outlineLabel: 'Markdown (sakura-md)',
+    outlineLabel: 'Markdown (makuda)',
     formatTable: 'Markdown の表を整形',
     toggleReader: 'Markdown のリーダー表示を切り替え',
     strings: [
@@ -34,7 +34,7 @@ const TEXT = {
   },
   en: {
     description: 'Markdown heading outline, table formatter and reader view',
-    outlineLabel: 'Markdown (sakura-md)',
+    outlineLabel: 'Markdown (makuda)',
     formatTable: 'Format Markdown table',
     toggleReader: 'Toggle Markdown reader view',
     strings: [
@@ -87,7 +87,7 @@ export function pluginDef(pkg) {
       'Plugin',
       [
         ['Id', PLUGIN_ID],
-        ['Name', 'sakura-md'],
+        ['Name', 'makuda'],
         ['Description', text.description],
         ['Type', 'wsh'],
         ['Author', pkg.author],
@@ -125,7 +125,7 @@ export function pluginDefEnglish(pkg) {
     [
       'Plugin',
       [
-        ['Name', 'sakura-md'],
+        ['Name', 'makuda'],
         ['Description', text.description],
         ['Url', pkg.url],
       ],

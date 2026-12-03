@@ -99,7 +99,7 @@ function colorEntries() {
  * @param {'ja' | 'en'} language
  */
 export function readerTypeIni(language) {
-  const name = language === 'ja' ? 'Markdown リーダー (sakura-md)' : 'Markdown reader (sakura-md)';
+  const name = language === 'ja' ? 'Markdown リーダー (makuda)' : 'Markdown reader (makuda)';
   return ini(
     [
       [
@@ -122,7 +122,7 @@ export function readerTypeIni(language) {
         'TypeEx',
         [
           // The reader text keeps "#" headings, so the plugin's outline works on it too.
-          ['szPluginOutlineName', 'sakura-md'],
+          ['szPluginOutlineName', 'makuda'],
           ['szPluginOutlineId', PLUGIN_ID],
         ],
       ],

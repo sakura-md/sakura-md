@@ -68,7 +68,7 @@ be reopened and are not switched either.
 ### Files
 
 The reader text and a small session file (source path, character code, view mode, cursor,
-block map) are written as UTF-16 with BOM. They go to `%TEMP%\sakura-md\<FNV-1a hash of the
+block map) are written as UTF-16 with BOM. They go to `%TEMP%\makuda\<FNV-1a hash of the
 path>\`, so documents with the same name in different folders do not collide. The reader file
 is named `<document name>.mdreader`.
 

@@ -24,11 +24,11 @@ test('colors are written as COLORREF (blue, green, red)', () => {
 
 test('the type matches reader files and uses the plugin outline', () => {
   const ini = parseIni(readerTypeIni('ja'));
-  assert.equal(ini.get('Types').get('szTypeName'), 'Markdown リーダー (sakura-md)');
+  assert.equal(ini.get('Types').get('szTypeName'), 'Markdown リーダー (makuda)');
   assert.equal(ini.get('Types').get('szTypeExts'), READER_EXTENSION);
   assert.equal(ini.get('TypeEx').get('szPluginOutlineId'), PLUGIN_ID);
   assert.equal(ini.get('Info').get('vStructureVersion'), '182');
-  assert.equal(parseIni(readerTypeIni('en')).get('Types').get('szTypeName'), 'Markdown reader (sakura-md)');
+  assert.equal(parseIni(readerTypeIni('en')).get('Types').get('szTypeName'), 'Markdown reader (makuda)');
 });
 
 /**

@@ -6,6 +6,7 @@ import { createParser, parse } from '../../src/core/markdown.js';
 import { extractHeadings } from '../../src/core/outline.js';
 import { formatTable } from '../../src/core/table.js';
 import { renderReader } from '../../src/core/reader.js';
+import { parseSession, serializeSession } from '../../src/core/reader-session.js';
 
 const commonmark = new MarkdownIt('commonmark');
 const parser = createParser();
@@ -58,6 +59,15 @@ function outline(text) {
   return lines.join('\n');
 }
 
+// A session file read back and written again, or the error that reading it raised.
+function session(text) {
+  try {
+    return serializeSession(parseSession(text));
+  } catch (e) {
+    return 'error: ' + e.message;
+  }
+}
+
 function tables(text) {
   const tokens = parse(parser, text);
   const out = [];
@@ -68,7 +78,7 @@ function tables(text) {
 }
 
 /**
- * @param {'commonmark' | 'render' | 'outline' | 'tables' | 'reader' | 'reader-wide'} kind
+ * @param {'commonmark' | 'render' | 'outline' | 'tables' | 'reader' | 'reader-wide' | 'session'} kind
  * @param {string} input Markdown source
  * @returns {string}
  */
@@ -79,5 +89,6 @@ export function run(kind, input) {
   if (kind === 'tables') return tables(input);
   if (kind === 'reader') return reader(input, width);
   if (kind === 'reader-wide') return reader(input, wideWidth);
+  if (kind === 'session') return session(input);
   throw new Error('unknown kind ' + kind);
 }

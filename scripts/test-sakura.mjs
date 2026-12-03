@@ -1,4 +1,4 @@
-// End-to-end test of the built handlers (dist/sakura-md/*.js) in a real Sakura Editor: each
+// End-to-end test of the built handlers (dist/makuda/*.js) in a real Sakura Editor: each
 // handler runs in Sakura's WSH host against a real document through the real Editor object.
 // Only the objects Sakura provides to plugins alone (Outline, Plugin) are stood in for, because
 // a macro started with `sakura.exe -M` has no plugin context.
@@ -19,11 +19,11 @@ import { es3Literal, runSakuraMacro, SAKURA_EXE, sakuraProfileFolder, TEST_PROFI
 import { MESSAGES } from './lib/plugin-files.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const PLUGIN = path.join(ROOT, 'dist/sakura-md');
+const PLUGIN = path.join(ROOT, 'dist/makuda');
 // Sakura keeps a document's path as its long file name (CEditDoc::SetFilePathAndIcon), while
 // os.tmpdir() can be an 8.3 short path (as on GitHub's Windows runners). realpath gives the long
 // form, so paths reported by Sakura can be compared with the ones the test builds.
-const work = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'sakura-md-e2e-')));
+const work = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'makuda-e2e-')));
 const resultFile = path.join(work, 'result.txt');
 
 function handler(file) {

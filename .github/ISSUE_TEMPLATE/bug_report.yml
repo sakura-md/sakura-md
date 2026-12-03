@@ -25,7 +25,7 @@ body:
   - type: input
     id: plugin
     attributes:
-      label: sakura-md のバージョン / sakura-md version
+      label: makuda のバージョン / makuda version
       description: 設定 → 共通設定 → プラグイン で表示されるバージョン / shown in the plugin settings
     validations:
       required: true

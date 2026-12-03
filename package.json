@@ -1,5 +1,5 @@
 {
-  "name": "sakura-md",
+  "name": "makuda",
   "version": "0.1.1",
   "private": true,
   "description": "Markdown plugin for Sakura Editor: heading outline, GFM table formatter and a text reader view, all inside the editor.",
@@ -7,10 +7,10 @@
   "author": "tommykey0925",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/sakura-md/sakura-md.git"
+    "url": "git+https://github.com/makuda-md/makuda.git"
   },
   "bugs": {
-    "url": "https://github.com/sakura-md/sakura-md/issues"
+    "url": "https://github.com/makuda-md/makuda/issues"
   },
   "type": "module",
   "engines": {

@@ -31,7 +31,7 @@ export default defineConfig([
         ScriptEngineMajorVersion: 'readonly',
         ScriptEngineMinorVersion: 'readonly',
         ScriptEngineBuildVersion: 'readonly',
-        SAKURA_MD_TEST: 'readonly',
+        MAKUDA_TEST: 'readonly',
         CASES: 'readonly',
         RESULT_FILE: 'readonly',
       },

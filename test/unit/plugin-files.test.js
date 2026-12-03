@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { HANDLERS, PLUGIN_ID, pluginDef, pluginDefEnglish } from '../../scripts/lib/plugin-files.mjs';
 
-const pkg = { version: '1.2.3', author: 'someone', url: 'https://example.com/sakura-md' };
+const pkg = { version: '1.2.3', author: 'someone', url: 'https://example.com/makuda' };
 
 function parseIni(text) {
   const sections = new Map();
