@@ -14,7 +14,6 @@ Everything happens inside the editor: no browser, no external application.
 - **Table formatter**: aligns the columns of the GFM table at the cursor.
   Column widths come from the editor's own character widths, so tables with East Asian
   characters line up on screen.
-
 - **Reader view**: switches the document to easy-to-read text with colored headings and tables
   drawn with lines, in the spirit of [glow](https://github.com/charmbracelet/glow) in the terminal.
 
