@@ -11,7 +11,8 @@ It is an unofficial plugin, not part of the Sakura Editor project.
 ## Features
 
 - **Heading outline**: shows the Markdown headings as a tree in Sakura's outline window.
-  Lines that only look like headings (`#` in code blocks, `#tags`) are left out.
+  Lines that only look like headings (`#` in code blocks, `#tags`) are left out, and so is the YAML front matter
+  (the lines between `---` lines) at the start of the document.
 - **Table formatter**: aligns the columns of the GFM table at the cursor.
   Column widths come from the editor's own character widths, so tables with East Asian
   characters line up on screen.
@@ -74,6 +75,7 @@ Press it again to return to the document.
 - A document with unsaved changes is not switched; save it first.
 - The reader view replaces the document in the same tab instead of following it in another tab, because Sakura
   Editor cannot make another tab reload a file without asking ([ADR 0004](docs/adr/0004-reader-view.md)).
+- YAML front matter at the start of the document is not shown, as in glow.
 - Bold and emphasis keep their `**` and `*` marks and are shown with color, bold and underline, because Sakura
   Editor cannot hide part of the text.
 - Reader files are written to the temporary folder (`%TEMP%\sakura-md`).
