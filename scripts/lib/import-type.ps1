@@ -46,6 +46,14 @@ public static class SakuraUi {
       if (pids.Contains(pid) && IsWindowVisible(h) && Class(h) == "#32770") list.Add(h); return true; }, IntPtr.Zero);
     return list;
   }
+  // Every top-level window of a process, described for diagnostics.
+  public static List<string> Windows(uint target) {
+    var list = new List<string>();
+    EnumWindows((h, l) => { uint pid; GetWindowThreadProcessId(h, out pid);
+      if (pid == target) list.Add(string.Format("{0} visible={1} enabled={2} [{3}]", Class(h), IsWindowVisible(h), IsWindowEnabled(h), Text(h)));
+      return true; }, IntPtr.Zero);
+    return list;
+  }
   public static List<IntPtr> Children(IntPtr p) {
     var list = new List<IntPtr>();
     EnumChildWindows(p, (h, l) => { list.Add(h); return true; }, IntPtr.Zero);
@@ -75,6 +83,12 @@ function Wait-Dialog([scriptblock]$Match, [string]$What) {
     }
     Start-Sleep -Milliseconds 200
   }
+  [Console]::Error.WriteLine("Sakura processes and their windows when waiting for $What timed out:")
+  [Console]::Error.WriteLine("  type list title as received: $(($TypeListTitle.ToCharArray() | ForEach-Object { '{0:X4}' -f [int]$_ }) -join ' ')")
+  Get-CimInstance Win32_Process -Filter "Name='sakura.exe'" | ForEach-Object {
+    [Console]::Error.WriteLine("  $($_.ProcessId) session $($_.SessionId): $($_.CommandLine)")
+    foreach ($w in [SakuraUi]::Windows([uint32]$_.ProcessId)) { [Console]::Error.WriteLine("    $w") }
+  }
   throw "timed out waiting for $What"
 }
 function Get-Child([IntPtr]$Dialog, [scriptblock]$Match) {
@@ -95,35 +109,41 @@ function Test-MacroRunning([IntPtr]$Dialog) {
 # PostMessage, not SendMessage: the buttons open modal dialogs, and a sent message would wait for them.
 function Click([IntPtr]$Button) { [void][SakuraUi]::PostMessage($Button, $BM_CLICK, [IntPtr]::Zero, [IntPtr]::Zero) }
 
-Start-Process -FilePath $SakuraExe -ArgumentList "-PROF=$ProfileName", "-M=$MacroFile" | Out-Null
+# On failure, close this profile's Sakura so that no dialog is left open.
+try {
+  Start-Process -FilePath $SakuraExe -ArgumentList "-PROF=$ProfileName", "-M=$MacroFile" | Out-Null
 
-$list = Wait-Dialog { param($h) [SakuraUi]::Text($h) -eq $TypeListTitle } 'the type list'
-Click (Get-Button $list $ImportButton)
+  $list = Wait-Dialog { param($h) [SakuraUi]::Text($h) -eq $TypeListTitle } 'the type list'
+  Click (Get-Button $list $ImportButton)
 
-$open = Wait-Dialog { param($h) $h -ne $list -and (Get-NameBox $h) -ne [IntPtr]::Zero } 'the file dialog'
-[void][SakuraUi]::SendMessageText((Get-NameBox $open), $WM_SETTEXT, [IntPtr]::Zero, $TypeFile)
-Click ([SakuraUi]::GetDlgItem($open, $IDOK))
+  $open = Wait-Dialog { param($h) $h -ne $list -and (Get-NameBox $h) -ne [IntPtr]::Zero } 'the file dialog'
+  [void][SakuraUi]::SendMessageText((Get-NameBox $open), $WM_SETTEXT, [IntPtr]::Zero, $TypeFile)
+  Click ([SakuraUi]::GetDlgItem($open, $IDOK))
 
-$confirm = Wait-Dialog { param($h) [SakuraUi]::Text($h) -eq $ConfirmTitle } 'the import confirmation'
-if ([SakuraUi]::SendMessage((Get-Button $confirm $AddNewButton), $BM_GETCHECK, [IntPtr]::Zero, [IntPtr]::Zero) -ne 1) {
-  throw "'$AddNewButton' is not selected by default"
-}
-Click ([SakuraUi]::GetDlgItem($confirm, $IDOK))
+  $confirm = Wait-Dialog { param($h) [SakuraUi]::Text($h) -eq $ConfirmTitle } 'the import confirmation'
+  if ([SakuraUi]::SendMessage((Get-Button $confirm $AddNewButton), $BM_GETCHECK, [IntPtr]::Zero, [IntPtr]::Zero) -ne 1) {
+    throw "'$AddNewButton' is not selected by default"
+  }
+  Click ([SakuraUi]::GetDlgItem($confirm, $IDOK))
 
-# The result message (or an error message) from CImpExpManager::ImportUI.
-$result = Wait-Dialog {
-  param($h) $h -ne $list -and $h -ne $confirm -and [SakuraUi]::Text($h) -ne $TypeListTitle -and
-    [SakuraUi]::Text($h) -ne $ConfirmTitle -and -not (Test-MacroRunning $h)
-} 'the import result'
-[SakuraUi]::Children($result) | Where-Object { [SakuraUi]::Class($_) -eq 'Static' -and [SakuraUi]::Text($_) } |
-  ForEach-Object { [SakuraUi]::Text($_) }
-Click (Get-Child $result { param($c) [SakuraUi]::Class($c) -eq 'Button' })
+  # The result message (or an error message) from CImpExpManager::ImportUI.
+  $result = Wait-Dialog {
+    param($h) $h -ne $list -and $h -ne $confirm -and [SakuraUi]::Text($h) -ne $TypeListTitle -and
+      [SakuraUi]::Text($h) -ne $ConfirmTitle -and -not (Test-MacroRunning $h)
+  } 'the import result'
+  [SakuraUi]::Children($result) | Where-Object { [SakuraUi]::Class($_) -eq 'Static' -and [SakuraUi]::Text($_) } |
+    ForEach-Object { [SakuraUi]::Text($_) }
+  Click (Get-Child $result { param($c) [SakuraUi]::Class($c) -eq 'Button' })
 
-$list = Wait-Dialog { param($h) [SakuraUi]::Text($h) -eq $TypeListTitle } 'the type list after the import'
-Click ([SakuraUi]::GetDlgItem($list, $IDCANCEL))
+  $list = Wait-Dialog { param($h) [SakuraUi]::Text($h) -eq $TypeListTitle } 'the type list after the import'
+  Click ([SakuraUi]::GetDlgItem($list, $IDCANCEL))
 
-$deadline = (Get-Date).AddSeconds($TimeoutSeconds)
-while ((Get-ProfilePids).Count -gt 0) {
-  if ((Get-Date) -gt $deadline) { throw 'Sakura did not exit after the import' }
-  Start-Sleep -Milliseconds 300
+  $deadline = (Get-Date).AddSeconds($TimeoutSeconds)
+  while ((Get-ProfilePids).Count -gt 0) {
+    if ((Get-Date) -gt $deadline) { throw 'Sakura did not exit after the import' }
+    Start-Sleep -Milliseconds 300
+  }
+} catch {
+  foreach ($id in (Get-ProfilePids)) { Stop-Process -Id $id -Force -ErrorAction SilentlyContinue }
+  throw
 }
