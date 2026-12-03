@@ -5,6 +5,7 @@
 //
 //   npm run build && node scripts/test-sakura.mjs
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -14,7 +15,7 @@ import { extractHeadings } from '../src/core/outline.js';
 import { formatTable, splitRow } from '../src/core/table.js';
 import { mapLine, renderReader } from '../src/core/reader.js';
 import { parseSession, pathKey } from '../src/core/reader-session.js';
-import { es3Literal, runSakuraMacro, SAKURA_EXE } from './lib/hosts.mjs';
+import { es3Literal, runSakuraMacro, SAKURA_EXE, sakuraProfileFolder, TEST_PROFILE } from './lib/hosts.mjs';
 import { MESSAGES } from './lib/plugin-files.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -276,9 +277,64 @@ async function testReader() {
   console.log(`reader.js: ${rendered.lines.length} reader lines, switched to the reader view and back`);
 }
 
+/** Sections of an INI file as Sakura reads and writes it (UTF-8 with a BOM), each a Map. */
+function readIni(file) {
+  const sections = new Map();
+  let current;
+  for (const line of fs
+    .readFileSync(file, 'utf8')
+    .replace(/^\ufeff/, '')
+    .split(/\r?\n/)) {
+    if (line === '' || line.startsWith(';')) continue;
+    const section = /^\[(.+)\]$/.exec(line);
+    if (section) sections.set(section[1], (current = new Map()));
+    else if (current) current.set(line.slice(0, line.indexOf('=')), line.slice(line.indexOf('=') + 1));
+  }
+  return sections;
+}
+
+/**
+ * Imports a reader type file the way the README tells users to (タイプ別設定一覧 → インポート →
+ * 新規追加 → OK, driven by scripts/lib/import-type.ps1), then checks that the added type holds
+ * every setting the file has.
+ */
+function testReaderTypeImport(file) {
+  // A profile of its own, started empty: every import adds a type to it.
+  const profile = `${TEST_PROFILE}-import`;
+  const profileDir = sakuraProfileFolder(profile);
+  fs.rmSync(profileDir, { recursive: true, force: true });
+  const macroFile = path.join(work, 'type-list.macro.js');
+  fs.writeFileSync(macroFile, 'Editor.TypeList();\r\nEditor.WinClose();\r\n');
+  const typeFile = path.join(PLUGIN, file);
+  const output = execFileSync(
+    'powershell.exe',
+    [
+      ...['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass'],
+      ...['-File', path.join(ROOT, 'scripts/lib/import-type.ps1')],
+      ...['-SakuraExe', SAKURA_EXE, '-ProfileName', profile, '-MacroFile', macroFile, '-TypeFile', typeFile],
+    ],
+    { encoding: 'utf8', timeout: 180000 },
+  );
+
+  const ini = readIni(path.join(profileDir, 'sakura.ini'));
+  const added = ini.get(`Types(${Number(ini.get('Other').get('nTypesCount')) - 1})`);
+  for (const [key, value] of readIni(typeFile).get('Types')) {
+    // The first value of nInts is the type's index, which becomes the index of the added type.
+    const withoutIndex = (ints) => ints.slice(ints.indexOf(','));
+    // Sakura's message after the import tells why a setting could be missing.
+    const message = `${key} (Sakura said: ${output.trim()})`;
+    if (key === 'nInts') assert.equal(withoutIndex(added.get(key)), withoutIndex(value), message);
+    else assert.equal(added.get(key), value, message);
+  }
+  fs.rmSync(profileDir, { recursive: true, force: true });
+  console.log(`${file}: imported as the type "${added.get('szTypeName')}" for .${added.get('szTypeExts')} files`);
+}
+
 console.log(`Sakura Editor: ${SAKURA_EXE}`);
 await testOutline();
 await testFormatTable('\r\n');
 await testFormatTable('\n');
 await testReader();
+testReaderTypeImport('reader-type.ini');
+testReaderTypeImport('reader-type.en.ini');
 fs.rmSync(work, { recursive: true, force: true });

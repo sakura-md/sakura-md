@@ -2,11 +2,51 @@
 // which executes a macro file in a new editor window) and collects the UTF-16 result file the
 // script writes. The script must write a final "END" line.
 import fs from 'node:fs';
+import path from 'node:path';
 import { spawn, spawnSync } from 'node:child_process';
 import { escapeNonAscii } from './ascii.mjs';
 
 export const SAKURA_EXE = process.env.SAKURA_EXE ?? 'C:\\Program Files (x86)\\sakura\\sakura.exe';
-const TEST_PROFILE = 'sakura-md-test';
+export const TEST_PROFILE = 'sakura-md-test';
+
+/**
+ * The folder that holds a profile's sakura.ini, as Sakura 2.4.3 decides it
+ * (sakura_core/_main/CControlProcess.cpp, GetIniFileName and GetPrivateIniFileName). It is next
+ * to sakura.exe, unless sakura.exe.ini, which the installer writes, sets MultiUser. Then it is
+ * under a folder of the user, which Sakura takes at its default path (KF_FLAG_DEFAULT_PATH).
+ *
+ * @param {string} profile
+ */
+export function sakuraProfileFolder(profile) {
+  const settings = new Map();
+  const exeIni = `${SAKURA_EXE}.ini`;
+  if (fs.existsSync(exeIni)) {
+    // An ANSI file read with GetPrivateProfileInt and GetPrivateProfileString. Its keys and
+    // the values used here are ASCII.
+    let section = '';
+    for (const line of fs.readFileSync(exeIni, 'latin1').split(/\r?\n/)) {
+      const header = /^\[(.*)\]\s*$/.exec(line);
+      if (header) section = header[1].toLowerCase();
+      else if (section === 'settings' && /^\w+=/.test(line)) {
+        settings.set(line.slice(0, line.indexOf('=')).toLowerCase(), line.slice(line.indexOf('=') + 1).trim());
+      }
+    }
+  }
+  if (!(parseInt(settings.get('multiuser') ?? '0', 10) > 0)) return path.join(path.dirname(SAKURA_EXE), profile);
+
+  const home = process.env.USERPROFILE;
+  const rootFolder = parseInt(settings.get('userrootfolder') ?? '0', 10);
+  const subFolder = settings.get('usersubfolder') || 'sakura';
+  if (/[^\x20-\x7e]/.test(subFolder))
+    throw new Error(`UserSubFolder in ${exeIni} is not ASCII; set it to an ASCII name`);
+  const root =
+    {
+      1: home, // FOLDERID_Profile
+      2: path.join(home, 'Documents'), // FOLDERID_Documents
+      3: path.join(home, 'Desktop'), // FOLDERID_Profile, then "Desktop"
+    }[rootFolder] ?? path.join(home, 'AppData', 'Roaming'); // FOLDERID_RoamingAppData
+  return path.join(root, subFolder, profile);
+}
 
 /** A JavaScript string literal that is valid ES3 and pure ASCII. */
 export function es3Literal(value) {

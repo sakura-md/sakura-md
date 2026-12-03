@@ -3,7 +3,8 @@
 // (sakura_core/typeprop/CImpExpManager.cpp, CImpExpType): a [Types] section in the format of
 // the type settings in sakura.ini (sakura_core/env/CShareData_IO.cpp, ShareData_IO_Type_One),
 // a [TypeEx] section naming the outline plugin, and an [Info] section with the settings version.
-// Keys that are not written keep the values of the type the user imports into.
+// The import starts from the basic type (CDlgTypeList::Import), so keys that are not written,
+// such as the font, keep the values of the user's basic type.
 //
 // Colors follow glamour's "light" style (https://github.com/charmbracelet/glamour, MIT), for
 // Sakura's default white background. Sakura can color text, color the background, and make
@@ -18,6 +19,30 @@ const SAKURA_VERSION = '2.4.3.0';
 
 const WHITE = 'ffffff';
 const TEXT = '1c1c1c';
+
+/**
+ * The "nInts" key (ShareData_IO_Type_One), in its order. Sakura's own export always writes it.
+ * The values are Sakura's defaults (sakura_core/types/CType.cpp, _DefaultConfig) except index
+ * and English word wrap.
+ */
+export const TYPE_INTS = [
+  // Index of the type. It must not be 0: CImpExpType::Import treats index 0 as the basic type
+  // and replaces the imported name and extensions with the basic type's ("基本", none). Any
+  // other value is replaced by the index of the added type (CDlgTypeList::Import).
+  ['index', 1],
+  ['wrap column', 10240],
+  ['character spacing', 0],
+  ['tab width', 4],
+  ['keyword set 1', -1],
+  ['keyword set 2', -1],
+  ['string escape style', 0],
+  ['line numbers per line', 1],
+  ['line number separator', 1],
+  // Wrap English text at word boundaries, like a reader.
+  ['English word wrap', 1],
+  ['print setting', 0],
+  ['TSV mode', 0],
+];
 
 /**
  * Sakura stores colors as Windows COLORREF values (0x00BBGGRR) printed as 6 hex digits.
@@ -82,6 +107,7 @@ export function readerTypeIni(language) {
         [
           ['szTypeName', name],
           ['szTypeExts', READER_EXTENSION],
+          ['nInts', TYPE_INTS.map(([, value]) => value).join(',')],
           // Wrap at the window edge (WRAP_WINDOW_WIDTH), like a reader.
           ['nTextWrapMethod', '2'],
           ['bUseRegexKeyword', '1'],
