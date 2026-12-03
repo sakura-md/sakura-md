@@ -1,6 +1,6 @@
 # sakura-md
 
-[![CI](https://github.com/tommykey0925/sakura-md/actions/workflows/ci.yml/badge.svg)](https://github.com/tommykey0925/sakura-md/actions/workflows/ci.yml)
+[![CI](https://github.com/sakura-md/sakura-md/actions/workflows/ci.yml/badge.svg)](https://github.com/sakura-md/sakura-md/actions/workflows/ci.yml)
 
 A Markdown plugin for [Sakura Editor](https://sakura-editor.github.io/), a Japanese text editor for Windows.
 Everything happens inside the editor: no browser, no external application.
@@ -29,7 +29,7 @@ Tables are formatted in the same style as [Prettier](https://prettier.io/).
 
 ## Install
 
-1. Download `sakura-md-<version>.zip` from [Releases](https://github.com/tommykey0925/sakura-md/releases).
+1. Download `sakura-md-<version>.zip` from [Releases](https://github.com/sakura-md/sakura-md/releases).
 2. In Sakura Editor, open **Common Settings** and select the **Plugin** tab.
    (Labels are those of Sakura's English UI; the Japanese UI shows 共通設定 → プラグイン.)
 3. Check **Enable Plugin Feature**.

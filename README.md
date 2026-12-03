@@ -1,6 +1,6 @@
 # sakura-md
 
-[![CI](https://github.com/tommykey0925/sakura-md/actions/workflows/ci.yml/badge.svg)](https://github.com/tommykey0925/sakura-md/actions/workflows/ci.yml)
+[![CI](https://github.com/sakura-md/sakura-md/actions/workflows/ci.yml/badge.svg)](https://github.com/sakura-md/sakura-md/actions/workflows/ci.yml)
 
 [サクラエディタ](https://sakura-editor.github.io/) で Markdown を快適に書くためのプラグインです。
 ブラウザーや外部アプリを使わず、サクラエディタの中だけで動きます。
@@ -37,7 +37,7 @@ Markdown の解釈には [markdown-it](https://github.com/markdown-it/markdown-i
 
 ## インストール
 
-1. [Releases](https://github.com/tommykey0925/sakura-md/releases) から `sakura-md-<バージョン>.zip` をダウンロードします。
+1. [Releases](https://github.com/sakura-md/sakura-md/releases) から `sakura-md-<バージョン>.zip` をダウンロードします。
 2. サクラエディタで **設定 → 共通設定...** を開き、**プラグイン** タブを選びます。
 3. **プラグインを有効にする** にチェックを入れます。
 4. **ZIPプラグインを導入** を押して、ダウンロードした zip を選びます。

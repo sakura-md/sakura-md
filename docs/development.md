@@ -71,5 +71,5 @@
 ダウンロードした zip は、次のコマンドで GitHub Actions でビルドされたものか確かめられます。
 
 ```sh
-gh attestation verify sakura-md-0.1.0.zip --repo tommykey0925/sakura-md
+gh attestation verify sakura-md-0.1.0.zip --repo sakura-md/sakura-md
 ```

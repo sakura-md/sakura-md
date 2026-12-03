@@ -1,5 +1,5 @@
 sakura-md - サクラエディタ用 Markdown プラグイン
-https://github.com/tommykey0925/sakura-md
+https://github.com/sakura-md/sakura-md
 
 ■ できること
 ・アウトライン解析: Markdown の見出しをアウトライン解析ウィンドウにツリーで表示します。

@@ -7,10 +7,10 @@
   "author": "tommykey0925",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/tommykey0925/sakura-md.git"
+    "url": "git+https://github.com/sakura-md/sakura-md.git"
   },
   "bugs": {
-    "url": "https://github.com/tommykey0925/sakura-md/issues"
+    "url": "https://github.com/sakura-md/sakura-md/issues"
   },
   "type": "module",
   "engines": {

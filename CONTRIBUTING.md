@@ -1,7 +1,7 @@
 # コントリビューションガイド / Contributing
 
-不具合の報告や提案は [Issues](https://github.com/tommykey0925/sakura-md/issues) へどうぞ。
-Bug reports and suggestions are welcome in [Issues](https://github.com/tommykey0925/sakura-md/issues), in Japanese or English.
+不具合の報告や提案は [Issues](https://github.com/sakura-md/sakura-md/issues) へどうぞ。
+Bug reports and suggestions are welcome in [Issues](https://github.com/sakura-md/sakura-md/issues), in Japanese or English.
 
 ## Pull Request
 

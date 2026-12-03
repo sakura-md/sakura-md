@@ -12,4 +12,4 @@
 - リーダー表示: Markdown を読みやすいテキストに切り替え、もう一度実行すると元に戻る。
   配色はタイプ別設定のインポート用ファイル（reader-type.ini）で入れる。
 
-[Unreleased]: https://github.com/tommykey0925/sakura-md/commits/main
+[Unreleased]: https://github.com/sakura-md/sakura-md/commits/main
