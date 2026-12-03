@@ -14,6 +14,9 @@
 
 Linux（GitHub Actions の Claude など）では `test:jscript` と `test:sakura` は動かない。CI の Windows ジョブの結果を見る。
 
+main は保護されていて直接 push できない（ルールセット「Protect main」）。
+ブランチを作って Pull Request にする。マージには CI の 3 ジョブの成功、main への追従、コメントの解決が要る。マージはスカッシュのみ。
+
 ## 守ること
 
 - Markdown の解析は markdown-it 14 に任せる。正規表現などで独自に解析しない（`docs/adr/0001-markdown-parser.md`）。

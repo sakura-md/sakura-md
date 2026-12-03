@@ -12,6 +12,15 @@ Bug reports and suggestions are welcome in [Issues](https://github.com/sakura-md
 
 CI は Windows Server 2022 と 2025 の両方で JScript の差分テストとサクラエディタでの E2E テストを実行します。
 
+main ブランチはルールセット「Protect main」で保護されています。変更はすべて Pull Request で入れます。
+マージの条件は次のとおりです。
+
+- CI の 3 つのジョブがすべて成功していること（Lint and unit tests、JScript and Sakura Editor の windows-2022 と windows-2025）。
+- ブランチが main の最新に追いついていること。
+- レビューのコメントがすべて解決済みであること。
+
+マージはスカッシュのみです。
+
 ## 方針
 
 - Markdown の解釈は markdown-it に任せ、独自の解析を書かない（[ADR 0001](docs/adr/0001-markdown-parser.md)）。
