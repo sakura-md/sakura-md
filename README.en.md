@@ -4,6 +4,7 @@
 
 A Markdown plugin for [Sakura Editor](https://sakura-editor.github.io/), a Japanese text editor for Windows.
 Everything happens inside the editor: no browser, no external application.
+It is an unofficial plugin, not part of the Sakura Editor project.
 
 [日本語](README.md)
 
