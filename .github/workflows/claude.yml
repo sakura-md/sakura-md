@@ -1,0 +1,52 @@
+name: Claude Code
+
+# Mention @claude in an issue, pull request comment or review to ask Claude Code to answer or
+# make a change. Based on the official example:
+# https://github.com/anthropics/claude-code-action/blob/main/examples/claude.yml
+# Setup: run /install-github-app in Claude Code (installs the Claude GitHub App and stores the
+# CLAUDE_CODE_OAUTH_TOKEN secret). Only users with write access can trigger it (the action's
+# default), and pull requests from forks are skipped (also the default).
+
+on:
+  issue_comment:
+    types: [created]
+  pull_request_review_comment:
+    types: [created]
+  issues:
+    types: [opened, assigned]
+  pull_request_review:
+    types: [submitted]
+
+permissions:
+  contents: read
+
+jobs:
+  claude:
+    if: |
+      (github.event_name == 'issue_comment' && contains(github.event.comment.body, '@claude')) ||
+      (github.event_name == 'pull_request_review_comment' && contains(github.event.comment.body, '@claude')) ||
+      (github.event_name == 'pull_request_review' && contains(github.event.review.body, '@claude')) ||
+      (github.event_name == 'issues' && (contains(github.event.issue.body, '@claude') || contains(github.event.issue.title, '@claude')))
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+      id-token: write
+      actions: read # lets Claude read CI results on pull requests
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci
+      - uses: anthropics/claude-code-action@9f8ede8e419ef9c96137a6e6da7e943d25a08412 # v1.0.292
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          # The Ubuntu runner can lint, unit test and build; the JScript and Sakura Editor tests
+          # need Windows and run in CI.
+          claude_args: |
+            --allowedTools "Bash(npm run lint),Bash(npm run format),Bash(npm test),Bash(npm run build)"

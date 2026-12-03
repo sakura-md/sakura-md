@@ -1,0 +1,24 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      development:
+        dependency-type: development
+      polyfills:
+        patterns: ['es5-shim', 'es-map', 'array.*', 'string.*', 'function.*']
+    ignore:
+      # markdown-it 15 and later do not run on JScript (ES3); 14.x is maintained in parallel.
+      # See docs/adr/0001-markdown-parser.md.
+      - dependency-name: markdown-it
+        update-types: ['version-update:semver-major']
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ['*']

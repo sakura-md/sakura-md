@@ -1,0 +1,43 @@
+name: 不具合の報告 / Bug report
+description: 期待どおりに動かないとき / Something does not work as expected
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: 何が起きたか / What happened
+      description: 操作の手順と、期待した結果・実際の結果 / Steps, expected and actual result
+    validations:
+      required: true
+  - type: textarea
+    id: markdown
+    attributes:
+      label: 再現する Markdown / Markdown that reproduces it
+      render: markdown
+  - type: input
+    id: sakura
+    attributes:
+      label: サクラエディタのバージョン / Sakura Editor version
+      description: ヘルプ → バージョン情報 / Help → About
+      placeholder: 2.4.3.0
+    validations:
+      required: true
+  - type: input
+    id: plugin
+    attributes:
+      label: sakura-md のバージョン / sakura-md version
+      description: 設定 → 共通設定 → プラグイン で表示されるバージョン / shown in the plugin settings
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows のバージョン / Windows version
+      placeholder: Windows 11 24H2
+    validations:
+      required: true
+  - type: textarea
+    id: error
+    attributes:
+      label: エラーメッセージ / Error message
+      description: エラーのダイアログが出た場合はその内容 / Text of any error dialog

@@ -1,0 +1,76 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  check:
+    name: Lint and unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+
+  windows:
+    # Windows Server 2022 ships the classic JScript (jscript.dll 5.8); Windows Server 2025, like
+    # Windows 11 24H2, runs JScript through JScript9Legacy. The plugin must work on both.
+    name: JScript and Sakura Editor (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2022, windows-2025]
+    runs-on: ${{ matrix.os }}
+    env:
+      # Sakura Editor release used for the end-to-end tests, pinned by digest.
+      SAKURA_URL: https://github.com/sakura-editor/sakura/releases/download/v2.4.3/sakura-tag-v2.4.3-build2916-fe1a4a281-Win32-Release-Exe.zip
+      SAKURA_SHA256: 9973140125159c1615cb1841af2ecf700a87aa3f45c3414b87a0e8c6c864700c
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Differential test on Windows Script Host
+        run: npm run test:jscript
+      - name: Install Sakura Editor
+        shell: pwsh
+        run: |
+          $zip = Join-Path $env:RUNNER_TEMP 'sakura.zip'
+          Invoke-WebRequest -Uri $env:SAKURA_URL -OutFile $zip
+          $hash = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($hash -ne $env:SAKURA_SHA256) { throw "Sakura Editor download has SHA-256 $hash" }
+          $dir = Join-Path $env:RUNNER_TEMP 'sakura'
+          Expand-Archive $zip -DestinationPath $dir
+          "SAKURA_EXE=$(Join-Path $dir 'sakura.exe')" >> $env:GITHUB_ENV
+      - name: Differential test in Sakura Editor
+        run: node scripts/test-jscript.mjs --host sakura
+      - name: End-to-end test of the plugin in Sakura Editor
+        run: npm run test:sakura
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: matrix.os == 'windows-2025'
+        with:
+          name: sakura-md-plugin
+          path: dist/*.zip
+          if-no-files-found: error

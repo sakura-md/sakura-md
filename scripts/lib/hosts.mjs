@@ -6,6 +6,7 @@ import { spawn, spawnSync } from 'node:child_process';
 import { escapeNonAscii } from './ascii.mjs';
 
 export const SAKURA_EXE = process.env.SAKURA_EXE ?? 'C:\\Program Files (x86)\\sakura\\sakura.exe';
+const TEST_PROFILE = 'sakura-md-test';
 
 /** A JavaScript string literal that is valid ES3 and pure ASCII. */
 export function es3Literal(value) {
@@ -37,9 +38,13 @@ export function runCscript(scriptFile, resultFile) {
  */
 export async function runSakuraMacro(macroFile, resultFile, { documentFile, timeoutMs = 120000 } = {}) {
   fs.rmSync(resultFile, { force: true });
-  const args = [`-M=${macroFile}`];
+  // A dedicated profile (-PROF, Sakura 2.2+) gives the test its own settings and its own control
+  // process (the process mutex name includes the profile), so tests start from default settings
+  // and never touch the user's editor session, recent files or settings.
+  const args = [`-PROF=${TEST_PROFILE}`, `-M=${macroFile}`];
   if (documentFile) args.push(documentFile);
   const child = spawn(SAKURA_EXE, args, { stdio: ['ignore', 'pipe', 'pipe'] });
+  const exited = new Promise((resolve) => child.once('exit', resolve));
   let consoleText = '';
   child.stdout.on('data', (b) => (consoleText += b.toString('utf8')));
   child.stderr.on('data', (b) => (consoleText += b.toString('utf8')));
@@ -48,12 +53,26 @@ export async function runSakuraMacro(macroFile, resultFile, { documentFile, time
   while (Date.now() < deadline && !consoleText.trim()) {
     lines = readResult(resultFile);
     if (lines !== null) break;
-    await new Promise((resolve) => setTimeout(resolve, 300));
+    await sleep(300);
   }
   child.stdout.destroy();
   child.stderr.destroy();
-  child.unref();
-  if (consoleText.trim()) throw new Error(`Sakura reported: ${consoleText.trim()}`);
-  if (lines === null) throw new Error(`no result from Sakura within ${timeoutMs} ms`);
+  let error = null;
+  if (consoleText.trim()) error = new Error(`Sakura reported: ${consoleText.trim()}`);
+  else if (lines === null) error = new Error(`no result from Sakura within ${timeoutMs} ms`);
+  else {
+    // The macro ends with WinClose; wait until the editor process is gone so that it no longer
+    // holds the document. If it stays, something (such as a save prompt) is blocking it.
+    const closed = await Promise.race([exited.then(() => true), sleep(30000).then(() => false)]);
+    if (!closed) error = new Error('Sakura did not close the window after the macro (is a dialog open?)');
+  }
+  if (error) {
+    child.kill();
+    throw error;
+  }
   return lines;
+}
+
+function sleep(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
 }
