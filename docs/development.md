@@ -64,7 +64,7 @@
 ## リリース
 
 1. `package.json` の `version` を上げ、`CHANGELOG.md` の「Unreleased」をそのバージョンの節にします。
-2. main に入れてから、`v<バージョン>` のタグを push します（例: `git tag v0.1.0 && git push origin v0.1.0`）。
+2. 1 の変更を Pull Request で main に入れてから、main の最新のコミットに `v<バージョン>` のタグを付けて push します（例: `git tag v0.1.0 && git push origin v0.1.0`）。
 3. Release ワークフローが、テスト・ビルド・SHA-256・ビルド来歴の証明（attestation）を済ませて、下書きのリリースを作ります。
 4. 下書きを確認して公開します。
 
