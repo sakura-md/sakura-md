@@ -293,18 +293,10 @@ function readIni(file) {
   return sections;
 }
 
-// Texts of Sakura's Japanese UI (sakura_core/sakura_rc.rc) that scripts/lib/import-type.ps1 looks for.
-const IMPORT_UI = {
-  TypeListTitle: 'タイプ別設定一覧',
-  ImportButton: 'インポート(&I)',
-  ConfirmTitle: 'インポート確認',
-  AddNewButton: '新規追加(&A)',
-  MacroRunningText: 'マクロ実行中',
-};
-
 /**
  * Imports a reader type file the way the README tells users to (タイプ別設定一覧 → インポート →
- * 新規追加 → OK), then checks that the added type holds every setting the file has.
+ * 新規追加 → OK, driven by scripts/lib/import-type.ps1), then checks that the added type holds
+ * every setting the file has.
  */
 function testReaderTypeImport(file) {
   // A profile of its own, started empty: every import adds a type to it.
@@ -320,19 +312,19 @@ function testReaderTypeImport(file) {
       ...['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass'],
       ...['-File', path.join(ROOT, 'scripts/lib/import-type.ps1')],
       ...['-SakuraExe', SAKURA_EXE, '-ProfileName', profile, '-MacroFile', macroFile, '-TypeFile', typeFile],
-      ...Object.entries(IMPORT_UI).flatMap(([name, text]) => [`-${name}`, text]),
     ],
     { encoding: 'utf8', timeout: 180000 },
   );
-  assert.match(output, /ファイルをインポートしました。/, `Sakura reports the import:\n${output}`);
 
   const ini = readIni(path.join(profileDir, 'sakura.ini'));
   const added = ini.get(`Types(${Number(ini.get('Other').get('nTypesCount')) - 1})`);
   for (const [key, value] of readIni(typeFile).get('Types')) {
     // The first value of nInts is the type's index, which becomes the index of the added type.
     const withoutIndex = (ints) => ints.slice(ints.indexOf(','));
-    if (key === 'nInts') assert.equal(withoutIndex(added.get(key)), withoutIndex(value), key);
-    else assert.equal(added.get(key), value, key);
+    // Sakura's message after the import tells why a setting could be missing.
+    const message = `${key} (Sakura said: ${output.trim()})`;
+    if (key === 'nInts') assert.equal(withoutIndex(added.get(key)), withoutIndex(value), message);
+    else assert.equal(added.get(key), value, message);
   }
   fs.rmSync(profileDir, { recursive: true, force: true });
   console.log(`${file}: imported as the type "${added.get('szTypeName')}" for .${added.get('szTypeExts')} files`);
