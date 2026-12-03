@@ -3,10 +3,10 @@
 ## 脆弱性の報告 / Reporting a vulnerability
 
 脆弱性を見つけた場合は、公開の Issue ではなく、GitHub の
-[非公開の脆弱性報告](https://github.com/makuda-md/makuda/security/advisories/new) から報告してください。
+[非公開の脆弱性報告](https://github.com/sakura-md/sakura-md/security/advisories/new) から報告してください。
 
 Please report vulnerabilities privately through
-[GitHub private vulnerability reporting](https://github.com/makuda-md/makuda/security/advisories/new),
+[GitHub private vulnerability reporting](https://github.com/sakura-md/sakura-md/security/advisories/new),
 not in a public issue.
 
 ## 対象 / Supported versions
@@ -19,5 +19,5 @@ not in a public issue.
 Release zips are built by GitHub Actions with a build provenance attestation:
 
 ```sh
-gh attestation verify makuda-<version>.zip --repo makuda-md/makuda
+gh attestation verify sakura-md-<version>.zip --repo sakura-md/sakura-md
 ```

@@ -1,6 +1,5 @@
-makuda - サクラエディタ用 Markdown プラグイン
-https://github.com/makuda-md/makuda
-（以前の名前は sakura-md です。サクラエディタ公式のものではありません）
+sakura-md - サクラエディタ用 Markdown プラグイン
+https://github.com/sakura-md/sakura-md
 
 ■ できること
 ・アウトライン解析: Markdown の見出しをアウトライン解析ウィンドウにツリーで表示します。
@@ -11,11 +10,11 @@ https://github.com/makuda-md/makuda
   切り替えます。もう一度実行すると元の Markdown に戻ります。
 
 ■ 使い方
-1. 共通設定 → プラグイン で makuda を有効にし、サクラエディタを再起動します。
+1. 共通設定 → プラグイン で sakura-md を有効にし、サクラエディタを再起動します。
    （プラグインはエディタの起動時に読み込まれます）
 2. アウトライン解析:
    設定 → タイプ別設定 → スクリーン の「アウトライン解析方法」で
-   「Markdown (makuda)」を選びます。F11 で表示します。
+   「Markdown (sakura-md)」を選びます。F11 で表示します。
 3. 表の整形:
    共通設定 → キー割り当て などで、プラグインのコマンド「Markdown の表を整形」を
    キーやメニューに割り当てます。表の中にカーソルを置いて実行します。

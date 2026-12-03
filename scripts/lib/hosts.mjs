@@ -7,7 +7,7 @@ import { spawn, spawnSync } from 'node:child_process';
 import { escapeNonAscii } from './ascii.mjs';
 
 export const SAKURA_EXE = process.env.SAKURA_EXE ?? 'C:\\Program Files (x86)\\sakura\\sakura.exe';
-export const TEST_PROFILE = 'makuda-test';
+export const TEST_PROFILE = 'sakura-md-test';
 
 /**
  * The folder that holds a profile's sakura.ini, as Sakura 2.4.3 decides it

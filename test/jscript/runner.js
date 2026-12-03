@@ -1,5 +1,5 @@
 // JScript side of the differential test (plain ECMAScript 3, not bundled). Expects the globals
-// MAKUDA_TEST (the bundled harness), CASES ([id, kind, input, expected], ...) and
+// SAKURA_MD_TEST (the bundled harness), CASES ([id, kind, input, expected], ...) and
 // RESULT_FILE. Writes one UTF-16 line per case: id TAB PASS|FAIL|ERR TAB detail, then the
 // engine identity, a probe of known engine deviations, and END.
 (function () {
@@ -24,7 +24,7 @@
     var status;
     var detail = '';
     try {
-      var actual = MAKUDA_TEST.run(c[1], c[2]);
+      var actual = SAKURA_MD_TEST.run(c[1], c[2]);
       status = actual === c[3] ? 'PASS' : 'FAIL';
       if (status === 'FAIL') detail = escape(actual);
     } catch (e) {

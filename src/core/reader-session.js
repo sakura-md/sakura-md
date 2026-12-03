@@ -23,10 +23,7 @@
 /** Extension of reader files; the reader type setting is selected by it. */
 export const READER_EXTENSION = 'mdreader';
 export const SESSION_FILE_NAME = 'session.txt';
-const FORMAT = 'makuda reader session 1';
-// Header written before the plugin was renamed from sakura-md (0.1.x). A reader view opened
-// with that version can still be switched back to its document.
-const FORMAT_BEFORE_RENAME = 'sakura-md reader session 1';
+const FORMAT = 'sakura-md reader session 1';
 
 /**
  * 32-bit FNV-1a hash of a Windows path (case-insensitive), as 8 hex digits.
@@ -84,7 +81,7 @@ function integer(text) {
  */
 export function parseSession(text) {
   const lines = text.split(/\r?\n/);
-  if (lines[0] !== FORMAT && lines[0] !== FORMAT_BEFORE_RENAME) throw new Error('not a makuda reader session');
+  if (lines[0] !== FORMAT) throw new Error('not a sakura-md reader session');
   const values = {};
   for (let i = 1; i < lines.length; i++) {
     const at = lines[i].indexOf('=');

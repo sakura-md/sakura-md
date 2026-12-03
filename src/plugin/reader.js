@@ -44,7 +44,7 @@ import { message } from '../sakura/plugin.js';
 // Indexes of the [String] entries in plugin.def.
 const MSG_SAVE_FIRST = 4;
 
-const READER_FOLDER = 'makuda';
+const READER_FOLDER = 'sakura-md';
 
 function sessionFileOf(readerPath) {
   return joinPath(parentFolder(readerPath), SESSION_FILE_NAME);

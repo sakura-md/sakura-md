@@ -38,22 +38,7 @@ test('a session survives a round trip', () => {
   });
 });
 
-test('a session written before the rename from sakura-md is still read', () => {
-  const text = serializeSession({
-    source: String.raw`C:\docs\a.md`,
-    charCode: 4,
-    viewMode: false,
-    cursorLine: 2,
-    cursorColumn: 1,
-    readerLine: 2,
-    anchors: [{ source: 0, line: 0 }],
-  });
-  const before = text.replace(/^makuda reader session 1/, 'sakura-md reader session 1');
-  assert.notEqual(before, text);
-  assert.deepEqual(parseSession(before), parseSession(text));
-});
-
 test('anything else is rejected', () => {
-  assert.throws(() => parseSession('hello'), /not a makuda reader session/);
-  assert.throws(() => parseSession('makuda reader session 1\r\ncharCode=4\r\n'), /without a source path/);
+  assert.throws(() => parseSession('hello'), /not a sakura-md reader session/);
+  assert.throws(() => parseSession('sakura-md reader session 1\r\ncharCode=4\r\n'), /without a source path/);
 });

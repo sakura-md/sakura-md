@@ -43,15 +43,15 @@ jobs:
       - name: Checksum
         shell: bash
         working-directory: dist
-        run: sha256sum makuda-*.zip > SHA256SUMS.txt
+        run: sha256sum sakura-md-*.zip > SHA256SUMS.txt
       - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
         with:
-          subject-path: dist/makuda-*.zip
+          subject-path: dist/sakura-md-*.zip
       - name: Create draft release
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" dist/makuda-*.zip dist/SHA256SUMS.txt \
-            --draft --verify-tag --title "makuda $GITHUB_REF_NAME" \
-            --notes "See [CHANGELOG.md](https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/CHANGELOG.md). Verify the download with: gh attestation verify makuda-*.zip --repo $GITHUB_REPOSITORY"
+          gh release create "$GITHUB_REF_NAME" dist/sakura-md-*.zip dist/SHA256SUMS.txt \
+            --draft --verify-tag --title "sakura-md $GITHUB_REF_NAME" \
+            --notes "See [CHANGELOG.md](https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME/CHANGELOG.md). Verify the download with: gh attestation verify sakura-md-*.zip --repo $GITHUB_REPOSITORY"

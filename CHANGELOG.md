@@ -5,14 +5,6 @@
 
 ## [Unreleased]
 
-### Changed
-
-- 名前を sakura-md から makuda に変えた。リポジトリは https://github.com/makuda-md/makuda に移る。
-  プラグインのフォルダー名、配布する zip の名前、アウトライン解析方法の表示（Markdown (makuda)）、リーダー表示の一時フォルダー（`%TEMP%\makuda`）も変わる。
-  プラグインの ID は変えていない。
-  sakura-md を入れている場合は、サクラエディタをすべて閉じて plugins フォルダーの `sakura-md` を削除してから、makuda の zip を導入する（README の「sakura-md（0.1.x）から移行する場合」）。
-  リーダー表示の配色は入れ直さなくてよい。sakura-md で開いたリーダー表示からも元の文書に戻れる。
-
 ## [0.1.1] - 2026-12-03
 
 ### Fixed
@@ -33,6 +25,6 @@
 - リーダー表示: Markdown を読みやすいテキストに切り替え、もう一度実行すると元に戻る。
   配色はタイプ別設定のインポート用ファイル（reader-type.ini）で入れる。
 
-[Unreleased]: https://github.com/makuda-md/makuda/compare/v0.1.1...HEAD
-[0.1.1]: https://github.com/makuda-md/makuda/compare/v0.1.0...v0.1.1
-[0.1.0]: https://github.com/makuda-md/makuda/releases/tag/v0.1.0
+[Unreleased]: https://github.com/sakura-md/sakura-md/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/sakura-md/sakura-md/compare/v0.1.0...v0.1.1
+[0.1.0]: https://github.com/sakura-md/sakura-md/releases/tag/v0.1.0

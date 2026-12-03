@@ -1,4 +1,4 @@
-// Builds the plugin folder dist/makuda/ and the installable dist/makuda-<version>.zip
+// Builds the plugin folder dist/sakura-md/ and the installable dist/sakura-md-<version>.zip
 // (the layout Sakura's "ZIPプラグインを導入" expects: one top-level folder holding plugin.def).
 import fs from 'node:fs';
 import path from 'node:path';
@@ -29,7 +29,7 @@ function windowsText(text) {
 
 function banner(handler) {
   return [
-    `// makuda ${meta.version} - ${handler.file}`,
+    `// sakura-md ${meta.version} - ${handler.file}`,
     `// Generated from ${meta.url}/blob/v${meta.version}/${handler.entry} by scripts/build.mjs. Do not edit.`,
     '// MIT License. Bundled third-party code and its licenses: THIRD_PARTY_NOTICES.txt',
     '',
@@ -40,7 +40,7 @@ function thirdPartyNotices(dependencies) {
   const sorted = [...dependencies.values()].sort(
     (a, b) => a.name.localeCompare(b.name) || a.version.localeCompare(b.version),
   );
-  const parts = [`makuda ${meta.version} bundles the following third-party software.\n`];
+  const parts = [`sakura-md ${meta.version} bundles the following third-party software.\n`];
   for (const dep of sorted) {
     if (!dep.licenseText) throw new Error(`${dep.name}@${dep.version} has no license text`);
     parts.push(

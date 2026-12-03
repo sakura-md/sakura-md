@@ -69,9 +69,8 @@ were reviewed against the official recommendations before production, and replac
     configuration)
   - the outline, the table formatter and the reader view (with one-column and two-column box
     drawing) over every example and fixture
-  - reader session files, including the header written before the rename (ADR 0005)
 
-  That is 3930 cases. 3926 are identical, and 4 are the documented deviation from ADR 0001
+  That is 3927 cases. 3923 are identical, and 4 are the documented deviation from ADR 0001
   (example 540 in the two HTML renderings and the two reader views).
 
 - CI runs it on Windows Server 2022 (jscript.dll, reports JScript 10.8.16384) and Windows Server

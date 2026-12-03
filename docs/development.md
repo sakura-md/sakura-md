@@ -9,30 +9,30 @@
 
 ## コマンド
 
-| コマンド               | 内容                                                                  |
-| ---------------------- | --------------------------------------------------------------------- |
-| `npm ci`               | 依存パッケージを入れる                                                |
-| `npm run check`        | lint、単体テスト、ビルド、JScript の差分テストをまとめて実行する      |
-| `npm run lint`         | ESLint と Prettier のチェック（`npm run format` で整形）              |
-| `npm test`             | 単体テスト（Node）                                                    |
-| `npm run build`        | `dist/makuda/`（プラグインのフォルダー）と `dist/makuda-*.zip` を作る |
-| `npm run test:jscript` | 同じ入力を Node と JScript で実行し、結果が一致することを確かめる     |
-| `npm run test:sakura`  | ビルドしたプラグインをサクラエディタ上で動かす E2E テスト             |
+| コマンド               | 内容                                                                        |
+| ---------------------- | --------------------------------------------------------------------------- |
+| `npm ci`               | 依存パッケージを入れる                                                      |
+| `npm run check`        | lint、単体テスト、ビルド、JScript の差分テストをまとめて実行する            |
+| `npm run lint`         | ESLint と Prettier のチェック（`npm run format` で整形）                    |
+| `npm test`             | 単体テスト（Node）                                                          |
+| `npm run build`        | `dist/sakura-md/`（プラグインのフォルダー）と `dist/sakura-md-*.zip` を作る |
+| `npm run test:jscript` | 同じ入力を Node と JScript で実行し、結果が一致することを確かめる           |
+| `npm run test:sakura`  | ビルドしたプラグインをサクラエディタ上で動かす E2E テスト                   |
 
 `npm run test:jscript -- --host sakura` とすると、Windows Script Host ではなくサクラエディタの中で差分テストを実行します。
 
-サクラエディタを使うテストは、専用のプロファイル `makuda-test`（`-PROF` オプション）で起動します。
+サクラエディタを使うテストは、専用のプロファイル `sakura-md-test`（`-PROF` オプション）で起動します。
 普段使っているサクラエディタの設定・履歴・開いているウィンドウには触れません。
 プロファイルの設定の置き場所は、サクラエディタと同じ規則で決まります（`sakuraProfileFolder`）。
 
-- インストーラーで入れた場合: `%APPDATA%\sakura\makuda-test\`（`sakura.exe.ini` の `MultiUser=1` による）
-- zip を展開して使う場合（CI）: `sakura.exe` と同じフォルダーの `makuda-test\`
+- インストーラーで入れた場合: `%APPDATA%\sakura\sakura-md-test\`（`sakura.exe.ini` の `MultiUser=1` による）
+- zip を展開して使う場合（CI）: `sakura.exe` と同じフォルダーの `sakura-md-test\`
 
 E2E テストは、リーダー表示の配色（`reader-type.ini` と `reader-type.en.ini`）も確かめます。
 利用者と同じ手順（タイプ別設定一覧 → インポート → 新規追加 → OK）でインポートし、追加されたタイプにファイルの設定がすべて入っていることを照合します。
 画面の操作は `scripts/lib/import-type.ps1` が行います。
 ダイアログやボタンは、表示言語によらないコントロール ID で探します（英語版の Windows では、サクラエディタも英語で表示されます）。
-インポートはタイプを追加するので、毎回空のプロファイル `makuda-test-import` で行います。
+インポートはタイプを追加するので、毎回空のプロファイル `sakura-md-test-import` で行います。
 テストの間、サクラエディタのダイアログが画面に出ます。
 
 ## ソースの構成
@@ -81,5 +81,5 @@ E2E テストは、リーダー表示の配色（`reader-type.ini` と `reader-t
 ダウンロードした zip は、次のコマンドで GitHub Actions でビルドされたものか確かめられます。
 
 ```sh
-gh attestation verify makuda-<バージョン>.zip --repo makuda-md/makuda
+gh attestation verify sakura-md-0.1.0.zip --repo sakura-md/sakura-md
 ```

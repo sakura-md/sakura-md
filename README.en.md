@@ -1,13 +1,9 @@
-# makuda
+# sakura-md
 
-[![CI](https://github.com/makuda-md/makuda/actions/workflows/ci.yml/badge.svg)](https://github.com/makuda-md/makuda/actions/workflows/ci.yml)
+[![CI](https://github.com/sakura-md/sakura-md/actions/workflows/ci.yml/badge.svg)](https://github.com/sakura-md/sakura-md/actions/workflows/ci.yml)
 
 A Markdown plugin for [Sakura Editor](https://sakura-editor.github.io/), a Japanese text editor for Windows.
 Everything happens inside the editor: no browser, no external application.
-
-The name makuda is さくら (sakura) with its consonants replaced by the m, k and d of Markdown.
-The plugin was called sakura-md before.
-It is an unofficial plugin, not part of the Sakura Editor project.
 
 [日本語](README.md)
 
@@ -33,7 +29,7 @@ Tables are formatted in the same style as [Prettier](https://prettier.io/).
 
 ## Install
 
-1. Download `makuda-<version>.zip` from [Releases](https://github.com/makuda-md/makuda/releases).
+1. Download `sakura-md-<version>.zip` from [Releases](https://github.com/sakura-md/sakura-md/releases).
 2. In Sakura Editor, open **Common Settings** and select the **Plugin** tab.
    (Labels are those of Sakura's English UI; the Japanese UI shows 共通設定 → プラグイン.)
 3. Check **Enable Plugin Feature**.
@@ -41,25 +37,11 @@ Tables are formatted in the same style as [Prettier](https://prettier.io/).
 5. Click **OK**, then close every Sakura Editor window and start it again
    (plugins are loaded when the editor starts).
 
-### Moving from sakura-md (0.1.x)
-
-The plugin folder has a new name, so remove the old plugin before installing this one.
-
-1. In **Common Settings → Plugin**, click **Open Folder** and find the `sakura-md` folder there.
-2. Close every Sakura Editor window, then delete that `sakura-md` folder.
-3. Install the makuda zip as described above.
-4. In **Common Settings → Plugin**, check that makuda is enabled, and that the outline method and
-   key bindings are still set. If they are not, set the outline method to **Markdown (makuda)**
-   and bind the keys to the commands of the same names again.
-
-The reader view colors (the type "Markdown reader (sakura-md)") keep working; there is no need to
-import them again.
-
 ## Usage
 
 ### Heading outline
 
-In **File type settings → Screen**, set **Outline Analysis Method** to **Markdown (makuda)**.
+In **File type settings → Screen**, set **Outline Analysis Method** to **Markdown (sakura-md)**.
 Press **F11** to show the outline.
 
 ### Table formatter
@@ -76,11 +58,11 @@ One undo (Ctrl+Z) reverts the formatting.
 
 Once, import the reader view colors (a file type setting):
 
-1. In **Common Settings → Plugin**, click **Open Folder** and find `reader-type.en.ini` in the `makuda`
+1. In **Common Settings → Plugin**, click **Open Folder** and find `reader-type.en.ini` in the `sakura-md`
    folder (the same file is in the downloaded zip).
 2. In **File type list**, click **Import** and choose `reader-type.en.ini`.
 3. In **Import Document Type Settings**, keep **New Add** selected and click **OK**. This adds the type
-   "Markdown reader (makuda)".
+   "Markdown reader (sakura-md)".
 4. In **Common Settings → Function Key**, choose **Plugin** as the **Category** and assign a key to
    **Toggle Markdown reader view**.
 
@@ -93,7 +75,7 @@ Press it again to return to the document.
   Editor cannot make another tab reload a file without asking ([ADR 0004](docs/adr/0004-reader-view.md)).
 - Bold and emphasis keep their `**` and `*` marks and are shown with color, bold and underline, because Sakura
   Editor cannot hide part of the text.
-- Reader files are written to the temporary folder (`%TEMP%\makuda`).
+- Reader files are written to the temporary folder (`%TEMP%\sakura-md`).
 - The reader view works without the colors too. The imported type also uses the plugin's outline, so F11 lists the
   headings in the reader view.
 

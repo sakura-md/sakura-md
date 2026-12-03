@@ -43,19 +43,13 @@ function buildCases() {
     for (const kind of ['render', 'outline', 'tables', 'reader', 'reader-wide'])
       cases.push([`${kind}:fixtures/${name}`, kind, markdown]);
   }
-  // Reader session files: the current header, the header from before the rename, and others.
-  const session =
-    'source=C:\\docs\\メモ.md\r\ncharCode=4\r\nviewMode=0\r\ncursor=3,2\r\nreaderLine=2\r\nanchors=0:0,2:1\r\n';
-  cases.push(['session:current', 'session', 'makuda reader session 1\r\n' + session]);
-  cases.push(['session:before-rename', 'session', 'sakura-md reader session 1\r\n' + session]);
-  cases.push(['session:unknown', 'session', 'hello\r\n' + session]);
   return cases.map(([id, kind, input]) => [id, kind, input, run(kind, input)]);
 }
 
-const work = fs.mkdtempSync(path.join(os.tmpdir(), 'makuda-jscript-'));
+const work = fs.mkdtempSync(path.join(os.tmpdir(), 'sakura-md-jscript-'));
 const resultFile = path.join(work, 'result.txt');
 const cases = buildCases();
-const bundle = await bundleForJScript({ input: path.join(ROOT, 'test/jscript/harness.js'), name: 'MAKUDA_TEST' });
+const bundle = await bundleForJScript({ input: path.join(ROOT, 'test/jscript/harness.js'), name: 'SAKURA_MD_TEST' });
 const script = [
   bundle,
   `var CASES = ${es3Literal(cases)};`,

@@ -1,5 +1,5 @@
 blank_issues_enabled: false
 contact_links:
   - name: 脆弱性の報告 / Security vulnerability
-    url: https://github.com/makuda-md/makuda/security/advisories/new
+    url: https://github.com/sakura-md/sakura-md/security/advisories/new
     about: 公開の Issue ではなく、非公開で報告してください / Please report privately, not in a public issue
