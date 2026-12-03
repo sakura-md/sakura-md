@@ -1,6 +1,6 @@
 {
   "name": "sakura-md",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "Markdown plugin for Sakura Editor: heading outline, GFM table formatter and a text reader view, all inside the editor.",
   "license": "MIT",
