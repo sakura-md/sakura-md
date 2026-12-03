@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import yazl from 'yazl';
 import { bundleForJScript } from './lib/jscript-bundle.mjs';
 import { HANDLERS, PLUGIN_FOLDER, pluginDef, pluginDefEnglish } from './lib/plugin-files.mjs';
+import { readerTypeIni } from './lib/reader-type.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = path.join(ROOT, 'dist');
@@ -100,6 +101,8 @@ fs.rmSync(path.join(DIST, '.licenses.tmp'), { force: true });
 
 fs.writeFileSync(path.join(OUT, 'plugin.def'), pluginDef(meta));
 fs.writeFileSync(path.join(OUT, 'local', 'plugin_en_US.def'), pluginDefEnglish(meta));
+fs.writeFileSync(path.join(OUT, 'reader-type.ini'), readerTypeIni('ja'));
+fs.writeFileSync(path.join(OUT, 'reader-type.en.ini'), readerTypeIni('en'));
 fs.writeFileSync(
   path.join(OUT, 'ReadMe.txt'),
   windowsText(fs.readFileSync(path.join(ROOT, 'plugin', 'ReadMe.txt'), 'utf8')),

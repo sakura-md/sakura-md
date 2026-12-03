@@ -27,18 +27,21 @@ const DEVIATIONS = {
   // apply SpecialCasing.txt, so 'ß' stays 'ß' instead of becoming 'SS'.
   'commonmark:540': { probe: 'sharp-s-uppercase', deviates: (value) => value !== 'SS' },
   'render:540': { probe: 'sharp-s-uppercase', deviates: (value) => value !== 'SS' },
+  'reader:540': { probe: 'sharp-s-uppercase', deviates: (value) => value !== 'SS' },
+  'reader-wide:540': { probe: 'sharp-s-uppercase', deviates: (value) => value !== 'SS' },
 };
 
 function buildCases() {
   const cases = [];
   for (const example of spec.tests) {
-    for (const kind of ['commonmark', 'render', 'outline', 'tables']) {
+    for (const kind of ['commonmark', 'render', 'outline', 'tables', 'reader', 'reader-wide']) {
       cases.push([`${kind}:${example.number}`, kind, example.markdown]);
     }
   }
   for (const name of fs.readdirSync(path.join(ROOT, 'test/fixtures')).sort()) {
     const markdown = fs.readFileSync(path.join(ROOT, 'test/fixtures', name), 'utf8');
-    for (const kind of ['render', 'outline', 'tables']) cases.push([`${kind}:fixtures/${name}`, kind, markdown]);
+    for (const kind of ['render', 'outline', 'tables', 'reader', 'reader-wide'])
+      cases.push([`${kind}:fixtures/${name}`, kind, markdown]);
   }
   return cases.map(([id, kind, input]) => [id, kind, input, run(kind, input)]);
 }

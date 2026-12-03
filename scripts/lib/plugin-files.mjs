@@ -16,20 +16,33 @@ export const PLUGIN_FOLDER = 'sakura-md';
 export const HANDLERS = [
   { file: 'outline.js', entry: 'src/plugin/outline.js' },
   { file: 'format-table.js', entry: 'src/plugin/format-table.js' },
+  { file: 'reader.js', entry: 'src/plugin/reader.js' },
 ];
 
 const TEXT = {
   ja: {
-    description: 'Markdown の見出しアウトラインと表の整形',
+    description: 'Markdown の見出しアウトライン、表の整形、リーダー表示',
     outlineLabel: 'Markdown (sakura-md)',
     formatTable: 'Markdown の表を整形',
-    strings: ['カーソル位置に Markdown の表がありません。', '表はすでに整形されています。', '表を整形しました。'],
+    toggleReader: 'Markdown のリーダー表示を切り替え',
+    strings: [
+      'カーソル位置に Markdown の表がありません。',
+      '表はすでに整形されています。',
+      '表を整形しました。',
+      'リーダー表示に切り替える前に、ファイルを保存してください。',
+    ],
   },
   en: {
-    description: 'Markdown heading outline and table formatter',
+    description: 'Markdown heading outline, table formatter and reader view',
     outlineLabel: 'Markdown (sakura-md)',
     formatTable: 'Format Markdown table',
-    strings: ['There is no Markdown table at the cursor.', 'The table is already formatted.', 'Formatted the table.'],
+    toggleReader: 'Toggle Markdown reader view',
+    strings: [
+      'There is no Markdown table at the cursor.',
+      'The table is already formatted.',
+      'Formatted the table.',
+      'Save the file before switching to the reader view.',
+    ],
   },
 };
 
@@ -42,17 +55,23 @@ function pluginVersion(version) {
   return version;
 }
 
-function ini(sections) {
-  const lines = [];
-  for (const [name, entries] of sections) {
-    if (lines.length > 0) lines.push('');
+/**
+ * INI text as Sakura reads it (sakura_core/env/CProfile.cpp): UTF-8 with BOM, CRLF, "key=value"
+ * without spaces, ";" starts a comment line.
+ *
+ * @param {Array<[string, Array<[string, string]>]>} sections
+ * @param {string} [comment] first line, as Sakura writes for exported settings
+ */
+export function ini(sections, comment) {
+  const lines = comment === undefined ? [] : [';' + comment];
+  sections.forEach(([name, entries], index) => {
+    if (index > 0) lines.push('');
     lines.push(`[${name}]`);
     for (const [key, value] of entries) {
       if (/[\r\n]/.test(value)) throw new Error(`${key} must be a single line`);
       lines.push(`${key}=${value}`);
     }
-  }
-  // UTF-8 with BOM, CRLF: the encoding the plugin help names, in the native INI line ending.
+  });
   return BOM + lines.join('\r\n') + '\r\n';
 }
 
@@ -88,6 +107,8 @@ export function pluginDef(pkg) {
       [
         ['C[1]', 'format-table.js'],
         ['C[1].Label', text.formatTable],
+        ['C[2]', 'reader.js'],
+        ['C[2].Label', text.toggleReader],
       ],
     ],
     ['String', strings(text)],
@@ -110,7 +131,13 @@ export function pluginDefEnglish(pkg) {
       ],
     ],
     ['Plug', [['Outline.Label', text.outlineLabel]]],
-    ['Command', [['C[1].Label', text.formatTable]]],
+    [
+      'Command',
+      [
+        ['C[1].Label', text.formatTable],
+        ['C[2].Label', text.toggleReader],
+      ],
+    ],
     ['String', strings(text)],
   ]);
 }

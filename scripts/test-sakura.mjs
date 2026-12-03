@@ -12,6 +12,8 @@ import { fileURLToPath } from 'node:url';
 import { createParser, parse } from '../src/core/markdown.js';
 import { extractHeadings } from '../src/core/outline.js';
 import { formatTable, splitRow } from '../src/core/table.js';
+import { mapLine, renderReader } from '../src/core/reader.js';
+import { parseSession, pathKey } from '../src/core/reader-session.js';
 import { es3Literal, runSakuraMacro, SAKURA_EXE } from './lib/hosts.mjs';
 import { MESSAGES } from './lib/plugin-files.mjs';
 
@@ -152,8 +154,128 @@ async function testFormatTable(eol) {
   console.log(`format-table.js (${eol === '\r\n' ? 'CRLF' : 'LF'}): ${tables.length} tables as expected`);
 }
 
+/** UTF-16 LE text with a byte order mark, as the reader view writes its files. */
+function readUtf16(file) {
+  const bytes = fs.readFileSync(file);
+  assert.deepEqual([...bytes.subarray(0, 2)], [0xff, 0xfe], `${file} starts with a UTF-16 LE BOM`);
+  return bytes.subarray(2).toString('utf16le');
+}
+
+async function testReader() {
+  const doc = path.join(work, 'reader.md');
+  fs.copyFileSync(path.join(ROOT, 'test/fixtures/reader.md'), doc);
+  const source = fs.readFileSync(doc, 'utf8');
+  const tokens = parse(createParser(), source);
+
+  // Which strings the renderer measures does not depend on the widths, so record them with any
+  // width, measure them in Sakura, and render the expected text with Sakura's widths.
+  const measured = new Set();
+  renderReader(tokens, (text) => (measured.add(text), 1));
+  const strings = [...measured];
+
+  const tableLine = source.split('\n').findIndex((line) => line.startsWith('| りんご')) + 1;
+  const quoteHeadingLine = source.split('\n').indexOf('## 引用とコード') + 1;
+  const macro = [
+    `var RESULT_FILE = ${es3Literal(resultFile)};`,
+    `var STRINGS = ${es3Literal(strings)};`,
+    `var MESSAGES = ${es3Literal(MESSAGES.ja.strings)};`,
+    WRITE_RESULT,
+    'var Plugin = { GetString: function (n) { return MESSAGES[n - 1]; } };',
+    handler('reader.js'),
+    'var out = [];',
+    "function state(tag) { out.push(tag + ' ' + [escape(Editor.GetFilename()), Editor.GetCharCode(), Editor.ExpandParameter('${R?view$:protected$:edit$} ${U?modified$:clean$} $y $x')].join(' ')); }",
+    "for (var i = 0; i < STRINGS.length; i++) out.push('WIDTH ' + escape(STRINGS[i]) + ' ' + Editor.GetStrWidth(STRINGS[i]));",
+    `Editor.MoveCursor(${tableLine}, 3, 0);`,
+    "state('SOURCE');",
+    'runHandler();',
+    "state('READER');",
+    "out.push('READERDOC ' + documentLines());",
+    // Move in the reader view, then switch back: the document opens at the block shown.
+    'var readerTarget = 0;',
+    `for (var l = 1; l <= Editor.GetLineCount(0); l++) if (Editor.GetLineStr(l).indexOf(${es3Literal('## 引用とコード')}) === 0) readerTarget = l;`,
+    'Editor.MoveCursor(readerTarget, 1, 0);',
+    'runHandler();',
+    "state('BACK_MOVED');",
+    // Switch to the reader view and straight back: the cursor returns where it was.
+    `Editor.MoveCursor(${tableLine}, 3, 0);`,
+    'runHandler();',
+    'runHandler();',
+    "state('BACK_UNMOVED');",
+    // An unsaved change keeps the document open.
+    "Editor.InsText('x');",
+    'runHandler();',
+    "state('MODIFIED');",
+    'Editor.Undo();',
+    "if (Editor.ExpandParameter('${U?1$:0$}') === '1') Editor.FileSave();",
+    'writeResult(out);',
+    'Editor.WinClose();',
+  ].join('\n');
+  const macroFile = path.join(work, 'reader.macro.js');
+  fs.writeFileSync(macroFile, macro);
+  const lines = await runSakuraMacro(macroFile, resultFile, { documentFile: doc });
+  const record = (tag) => lines.filter((line) => line.startsWith(tag + ' ')).map((line) => line.slice(tag.length + 1));
+  const stateOf = (tag) => {
+    const [file, code, mode, modified, line, column] = record(tag)[0].split(' ');
+    return { file: unescape(file), code: Number(code), mode, modified, line: Number(line), column: Number(column) };
+  };
+
+  const widths = new Map(record('WIDTH').map((entry) => [unescape(entry.split(' ')[0]), Number(entry.split(' ')[1])]));
+  const rendered = renderReader(tokens, (text) => widths.get(text));
+  const readerLine = mapLine(rendered.anchors, tableLine - 1, 'source') + 1;
+
+  const sourceState = stateOf('SOURCE');
+  assert.equal(sourceState.file.toLowerCase(), doc.toLowerCase());
+  assert.deepEqual([sourceState.mode, sourceState.line, sourceState.column], ['edit', tableLine, 3]);
+
+  const reader = stateOf('READER');
+  const folder = path.join(path.dirname(reader.file));
+  assert.equal(path.basename(reader.file), 'reader.md.mdreader');
+  assert.equal(path.basename(folder), pathKey(sourceState.file), 'folder named after the document path');
+  assert.deepEqual([reader.code, reader.mode, reader.line], [3, 'view', readerLine], 'UTF-16, view mode, at the block');
+  const expectedText = rendered.lines.join('\r\n') + '\r\n';
+  assert.equal(readUtf16(reader.file), expectedText, 'reader file');
+  assert.deepEqual(
+    record('READERDOC')[0].split(' ').map(unescape),
+    expectedText.split(/(?<=\r\n)/),
+    'reader view as Sakura shows it',
+  );
+  const session = parseSession(readUtf16(path.join(folder, 'session.txt')));
+  assert.deepEqual(
+    { ...session, source: session.source.toLowerCase() },
+    {
+      source: doc.toLowerCase(),
+      charCode: sourceState.code,
+      viewMode: false,
+      cursorLine: tableLine,
+      cursorColumn: 3,
+      readerLine,
+      anchors: rendered.anchors,
+    },
+  );
+
+  const readerTarget = rendered.lines.indexOf('## 引用とコード') + 1;
+  const moved = stateOf('BACK_MOVED');
+  assert.equal(moved.file.toLowerCase(), doc.toLowerCase());
+  assert.deepEqual(
+    [moved.code, moved.mode, moved.modified, moved.line, moved.column],
+    [sourceState.code, 'edit', 'clean', mapLine(rendered.anchors, readerTarget - 1, 'line') + 1, 1],
+  );
+  assert.equal(moved.line, quoteHeadingLine, 'back at the heading shown in the reader view');
+
+  const unmoved = stateOf('BACK_UNMOVED');
+  assert.deepEqual([unmoved.file.toLowerCase(), unmoved.line, unmoved.column], [doc.toLowerCase(), tableLine, 3]);
+
+  const modified = stateOf('MODIFIED');
+  assert.deepEqual([modified.file.toLowerCase(), modified.modified], [doc.toLowerCase(), 'modified']);
+  assert.equal(fs.readFileSync(doc, 'utf8'), source, 'the document file is never written');
+
+  fs.rmSync(folder, { recursive: true, force: true });
+  console.log(`reader.js: ${rendered.lines.length} reader lines, switched to the reader view and back`);
+}
+
 console.log(`Sakura Editor: ${SAKURA_EXE}`);
 await testOutline();
 await testFormatTable('\r\n');
 await testFormatTable('\n');
+await testReader();
 fs.rmSync(work, { recursive: true, force: true });

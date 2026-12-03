@@ -35,6 +35,48 @@ export function cursorLine() {
   return Number(Editor.ExpandParameter('$y'));
 }
 
+/** 1-based logical column of the cursor (ExpandParameter "$x"). */
+export function cursorColumn() {
+  return Number(Editor.ExpandParameter('$x'));
+}
+
+/** Full path of the document, or '' for an untitled document. */
+export function documentPath() {
+  return Editor.GetFilename();
+}
+
+/** Whether the document has unsaved changes (the "$U" condition of ExpandParameter). */
+export function isModified() {
+  return Editor.ExpandParameter('${U?1$:0$}') === '1';
+}
+
+/** Whether the window is in view mode (the "$R" condition of ExpandParameter). */
+export function isViewMode() {
+  return Editor.ExpandParameter('${R?1$:0$:0$}') === '1';
+}
+
+/** Character code the document is open with (Sakura's ECodeType number). */
+export function charCode() {
+  return Editor.GetCharCode();
+}
+
+/** Character code number for UTF-16 little endian (Sakura's CODE_UNICODE). */
+export const CHAR_CODE_UTF16LE = 3;
+
+/**
+ * Replaces the document in this window by a file: closes the document (it must be unmodified,
+ * or Sakura asks whether to save it) and opens the file in the same window, as
+ * "閉じて(無題)" followed by "開く".
+ *
+ * @param {string} path
+ * @param {number} code Sakura character code number
+ * @param {boolean} viewMode open in view mode (read-only)
+ */
+export function switchDocument(path, code, viewMode) {
+  Editor.FileClose();
+  Editor.FileOpen(path, code, viewMode ? 1 : 0);
+}
+
 /** Display width of a string in the editor's current font, in half-width units. */
 export function stringWidth(text) {
   return Editor.GetStrWidth(text);

@@ -30,12 +30,13 @@
 | 場所                             | 内容                                                                                        |
 | -------------------------------- | ------------------------------------------------------------------------------------------- |
 | `src/core/`                      | Markdown の解析と各機能のロジック。サクラエディタの API は使わない（Node で単体テストする） |
-| `src/sakura/`                    | サクラエディタのマクロ API（`Editor`、`Plugin`）の薄いラッパー                              |
+| `src/sakura/`                    | サクラエディタのマクロ API（`Editor`、`Plugin`）と WSH のファイル操作の薄いラッパー         |
 | `src/plugin/`                    | プラグインのハンドラー（`plugin.def` から呼ばれる入口）。1 ファイルが 1 つの JScript になる |
 | `src/es3/`                       | ES3 で用意できない組み込みの代わり（ADR 0002）                                              |
 | `scripts/build.mjs`              | ハンドラーのビルドと、`plugin.def`・ReadMe・ライセンス表記・zip の生成                      |
 | `scripts/lib/jscript-bundle.mjs` | ES3（JScript）向けのビルド（ADR 0002）                                                      |
 | `scripts/lib/plugin-files.mjs`   | `plugin.def` の内容（ID、メニュー名、メッセージ）                                           |
+| `scripts/lib/reader-type.mjs`    | リーダー表示の配色（タイプ別設定のインポート用ファイル `reader-type.ini`）。ADR 0004        |
 | `test/unit/`                     | 単体テスト                                                                                  |
 | `test/jscript/`                  | 差分テストのハーネス（Node と JScript の両方で同じものを動かす）                            |
 | `test/fixtures/`                 | テスト用の Markdown                                                                         |

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { PLUGIN_ID, pluginDef, pluginDefEnglish } from '../../scripts/lib/plugin-files.mjs';
+import { HANDLERS, PLUGIN_ID, pluginDef, pluginDefEnglish } from '../../scripts/lib/plugin-files.mjs';
 
 const pkg = { version: '1.2.3', author: 'someone', url: 'https://example.com/sakura-md' };
 
@@ -36,7 +36,15 @@ test('plugin.def declares the handlers and the fixed Id', () => {
   assert.equal(ini.get('Plugin').get('Version'), '1.2.3');
   assert.equal(ini.get('Plug').get('Outline'), 'outline.js');
   assert.equal(ini.get('Command').get('C[1]'), 'format-table.js');
+  assert.equal(ini.get('Command').get('C[2]'), 'reader.js');
   assert.equal(ini.get('Wsh').get('UseCache'), '1');
+});
+
+test('every handler named in plugin.def is built', () => {
+  const ini = parseIni(pluginDef(pkg));
+  const named = [ini.get('Plug').get('Outline')];
+  for (const [key, value] of ini.get('Command')) if (/^C\[\d+\]$/.test(key)) named.push(value);
+  assert.deepEqual(named.sort(), HANDLERS.map((handler) => handler.file).sort());
 });
 
 test('the English definition localizes the same labels and strings', () => {

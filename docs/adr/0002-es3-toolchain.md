@@ -22,8 +22,8 @@ were reviewed against the official recommendations before production, and replac
    Node; the `browser` field keeps Node-only modules such as `util` out) and
    `@rollup/plugin-commonjs`.
 2. **Babel, per app module** (our code and markdown-it with its dependencies):
-   - `@babel/preset-env` with `targets: { ie: '8' }`: IE 8 runs JScript 5.8, the engine of
-     Windows 10's Windows Script Host.
+   - `@babel/preset-env` with `targets: { ie: '8' }`: IE 8 (JScript 5.8) is the newest target
+     whose engine, like Windows Script Host's JScript, implements ECMAScript 3 only.
    - Babel assumptions that keep `Object.defineProperty` out of the output
      (`setClassMethods`, `noClassPrototypeAssign`, ...). Each holds for the bundled code.
    - `babel-plugin-polyfill-es-shims` with `method: 'usage-pure'`. This is how Babel 8 recommends
@@ -67,13 +67,15 @@ were reviewed against the official recommendations before production, and replac
   output as Node for:
   - the 652 CommonMark examples (rendered with the CommonMark preset and with the plugin's own
     configuration)
-  - the outline and the table formatter over every example and fixture
+  - the outline, the table formatter and the reader view (with one-column and two-column box
+    drawing) over every example and fixture
 
-  That is 2614 cases, of which 2612 are identical and 2 are the documented deviation from
-  ADR 0001.
+  That is 3927 cases. 3923 are identical, and 4 are the documented deviation from ADR 0001
+  (example 540 in the two HTML renderings and the two reader views).
 
-- CI runs it on Windows Server 2022 (jscript.dll) and Windows Server 2025 (JScript9Legacy), the
-  two JScript implementations users have.
+- CI runs it on Windows Server 2022 (jscript.dll, reports JScript 10.8.16384) and Windows Server
+  2025 (JScript9Legacy, reports 11.0.16384), the two JScript implementations users have. Windows
+  11 24H2 and later use JScript9Legacy in place of jscript.dll (Microsoft KB 5105752).
 
 ## Cost
 
@@ -92,3 +94,5 @@ runs on demand.
 - core-js README: https://github.com/zloirock/core-js
 - @rollup/plugin-inject: https://github.com/rollup/plugins/tree/master/packages/inject
 - rollup-plugin-license: https://github.com/mjeanroy/rollup-plugin-license
+- JScript9Legacy as the default JScript engine: https://techcommunity.microsoft.com/blog/windows-itpro-blog/jscript9legacy-scripting-engine-now-enabled-by-default/4431326
+- Microsoft KB 5105752 (Windows 11 24H2, 25H2, Windows Server 2025): https://support.microsoft.com/help/5105752

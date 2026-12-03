@@ -15,6 +15,11 @@ export default defineConfig([
     languageOptions: { globals: { Editor: 'readonly', Plugin: 'readonly', Outline: 'readonly' } },
   },
   {
+    // Windows Script Host objects are created only by the wrappers in src/sakura.
+    files: ['src/sakura/**'],
+    languageOptions: { globals: { ActiveXObject: 'readonly' } },
+  },
+  {
     // Hand-written for Windows JScript: ECMAScript 3 script, run by cscript or Sakura.
     files: ['test/jscript/runner.js'],
     languageOptions: {

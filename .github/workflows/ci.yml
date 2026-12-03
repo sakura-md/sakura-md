@@ -30,8 +30,9 @@ jobs:
       - run: npm test
 
   windows:
-    # Windows Server 2022 ships the classic JScript (jscript.dll 5.8); Windows Server 2025, like
-    # Windows 11 24H2, runs JScript through JScript9Legacy. The plugin must work on both.
+    # Windows Server 2022 runs the classic JScript engine (jscript.dll, reports 10.8.16384).
+    # Windows Server 2025, like Windows 11 24H2 and later, runs JScript9Legacy instead (reports
+    # 11.0.16384): https://support.microsoft.com/help/5105752. The plugin must work on both.
     name: JScript and Sakura Editor (${{ matrix.os }})
     strategy:
       fail-fast: false

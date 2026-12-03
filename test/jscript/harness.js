@@ -5,6 +5,7 @@ import MarkdownIt from 'markdown-it';
 import { createParser, parse } from '../../src/core/markdown.js';
 import { extractHeadings } from '../../src/core/outline.js';
 import { formatTable } from '../../src/core/table.js';
+import { renderReader } from '../../src/core/reader.js';
 
 const commonmark = new MarkdownIt('commonmark');
 const parser = createParser();
@@ -28,6 +29,25 @@ function width(text) {
   return total;
 }
 
+// The same, but with "•" and box-drawing characters two columns wide, as in Japanese fonts.
+function wideWidth(text) {
+  let total = 0;
+  for (let i = 0; i < text.length; i++) {
+    const c = text.charCodeAt(i);
+    total += c === 0x2022 || (c >= 0x2500 && c <= 0x257f) ? 2 : width(text.charAt(i));
+  }
+  return total;
+}
+
+function reader(text, widthOf) {
+  const rendered = renderReader(parse(parser, text), widthOf);
+  const anchors = [];
+  for (let i = 0; i < rendered.anchors.length; i++) {
+    anchors.push(rendered.anchors[i].source + ':' + rendered.anchors[i].line);
+  }
+  return rendered.lines.join('\n') + '\n--\n' + anchors.join(' ');
+}
+
 function outline(text) {
   const headings = extractHeadings(parse(parser, text));
   const lines = [];
@@ -48,7 +68,7 @@ function tables(text) {
 }
 
 /**
- * @param {'commonmark' | 'render' | 'outline' | 'tables'} kind
+ * @param {'commonmark' | 'render' | 'outline' | 'tables' | 'reader' | 'reader-wide'} kind
  * @param {string} input Markdown source
  * @returns {string}
  */
@@ -57,5 +77,7 @@ export function run(kind, input) {
   if (kind === 'render') return parser.render(input);
   if (kind === 'outline') return outline(input);
   if (kind === 'tables') return tables(input);
+  if (kind === 'reader') return reader(input, width);
+  if (kind === 'reader-wide') return reader(input, wideWidth);
   throw new Error('unknown kind ' + kind);
 }
