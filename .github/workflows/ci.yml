@@ -71,6 +71,25 @@ jobs:
         run: npm run test:sakura
       - name: Measure plug memory (experiment)
         run: node scripts/measure-plug-leak.mjs
+      - name: Measure plug memory in Sakura Editor 2.4.2 (experiment)
+        shell: pwsh
+        env:
+          # The release has no SHA-256 on GitHub; it is checked against the MD5 file published with it.
+          SAKURA_242_URL: https://github.com/sakura-editor/sakura/releases/download/v2.4.2/sakura-tag-v2.4.2-build4203-a3e63915b-Win32-Release-Exe.zip
+        run: |
+          $zip = Join-Path $env:RUNNER_TEMP 'sakura-242.zip'
+          $md5File = Join-Path $env:RUNNER_TEMP 'sakura-242.zip.md5'
+          Invoke-WebRequest -Uri $env:SAKURA_242_URL -OutFile $zip
+          Invoke-WebRequest -Uri "$($env:SAKURA_242_URL).md5" -OutFile $md5File
+          $expected = ([regex]::Match((Get-Content -Raw $md5File), '[0-9a-fA-F]{32}')).Value.ToLowerInvariant()
+          $md5 = (Get-FileHash $zip -Algorithm MD5).Hash.ToLowerInvariant()
+          if ($md5 -ne $expected) { throw "Sakura Editor 2.4.2 download has MD5 $md5, published $expected" }
+          "Sakura Editor 2.4.2 zip SHA-256: $((Get-FileHash $zip -Algorithm SHA256).Hash.ToLowerInvariant())"
+          $dir = Join-Path $env:RUNNER_TEMP 'sakura-242'
+          Expand-Archive $zip -DestinationPath $dir
+          $env:SAKURA_EXE = Join-Path $dir 'sakura.exe'
+          node scripts/measure-plug-leak.mjs --typing-only
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: matrix.os == 'windows-2025'
         with:
