@@ -76,12 +76,16 @@ export function runCscript(scriptFile, resultFile) {
  * returns the result lines. Sakura reports macro errors as UTF-8 text on the console it was
  * started from.
  */
-export async function runSakuraMacro(macroFile, resultFile, { documentFile, timeoutMs = 120000 } = {}) {
+export async function runSakuraMacro(
+  macroFile,
+  resultFile,
+  { documentFile, profile = TEST_PROFILE, timeoutMs = 120000 } = {},
+) {
   fs.rmSync(resultFile, { force: true });
   // A dedicated profile (-PROF, Sakura 2.2+) gives the test its own settings and its own control
   // process (the process mutex name includes the profile), so tests start from default settings
   // and never touch the user's editor session, recent files or settings.
-  const args = [`-PROF=${TEST_PROFILE}`, `-M=${macroFile}`];
+  const args = [`-PROF=${profile}`, `-M=${macroFile}`];
   if (documentFile) args.push(documentFile);
   const child = spawn(SAKURA_EXE, args, { stdio: ['ignore', 'pipe', 'pipe'] });
   const exited = new Promise((resolve) => child.once('exit', resolve));
@@ -111,6 +115,54 @@ export async function runSakuraMacro(macroFile, resultFile, { documentFile, time
     throw error;
   }
   return lines;
+}
+
+/** Number of running Sakura processes of a profile: editor windows and the control process. */
+function profileProcessCount(profile) {
+  // The control process gets the profile as -PROF="name" (scripts/lib/import-type.ps1 matches
+  // the same command lines).
+  const script = [
+    `$p = '${profile.replace(/'/g, "''")}'`,
+    '@(Get-CimInstance Win32_Process -Filter "Name=\'sakura.exe\'" | Where-Object {',
+    '  $_.CommandLine -like "*-PROF=$p *" -or $_.CommandLine -like "*-PROF=`"$p`"*" }).Count',
+  ].join('\n');
+  const run = spawnSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', script], {
+    encoding: 'utf8',
+    timeout: 60000,
+  });
+  if (run.status !== 0) throw new Error(`could not list Sakura processes: ${run.stderr}`);
+  return Number(run.stdout.trim());
+}
+
+/**
+ * Waits until no Sakura process of a profile runs. The control process writes the profile's
+ * sakura.ini when it exits, after the last editor window has closed.
+ */
+export async function waitForProfileExit(profile, { timeoutMs = 30000 } = {}) {
+  const deadline = Date.now() + timeoutMs;
+  while (profileProcessCount(profile) > 0) {
+    if (Date.now() > deadline) throw new Error(`Sakura of the profile ${profile} did not exit`);
+    await sleep(300);
+  }
+}
+
+/**
+ * Creates a profile with Sakura's default settings, as a first start of Sakura does, and returns
+ * its folder. Any earlier folder of the profile is removed first.
+ *
+ * @param {string} profile
+ * @param {string} workFolder a folder for the macro that closes the first window
+ */
+export async function createSakuraProfile(profile, workFolder) {
+  const folder = sakuraProfileFolder(profile);
+  fs.rmSync(folder, { recursive: true, force: true });
+  const macroFile = path.join(workFolder, `${profile}.close.js`);
+  fs.writeFileSync(macroFile, 'Editor.WinClose();\r\n');
+  const child = spawn(SAKURA_EXE, [`-PROF=${profile}`, `-M=${macroFile}`], { stdio: 'ignore' });
+  await new Promise((resolve) => child.once('exit', resolve));
+  await waitForProfileExit(profile);
+  if (!fs.existsSync(path.join(folder, 'sakura.ini'))) throw new Error(`Sakura did not write ${folder}\\sakura.ini`);
+  return folder;
 }
 
 function sleep(ms) {

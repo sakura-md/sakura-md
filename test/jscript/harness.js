@@ -2,13 +2,15 @@
 // bundles it with the plugin toolchain and runs it on Windows JScript. Both must return the
 // same string for every case, except for documented engine deviations.
 import MarkdownIt from 'markdown-it';
-import { createParser, parse } from '../../src/core/markdown.js';
+import { createBlockParser, createParser, parse } from '../../src/core/markdown.js';
+import { continuationEdit } from '../../src/core/list-continuation.js';
 import { extractHeadings } from '../../src/core/outline.js';
 import { formatTable } from '../../src/core/table.js';
 import { renderReader } from '../../src/core/reader.js';
 
 const commonmark = new MarkdownIt('commonmark');
 const parser = createParser();
+const blockParser = createBlockParser();
 
 // A fixed stand-in for the editor's character width: 2 for the main East Asian wide blocks,
 // 1 otherwise. Both engines run this same function, so it only has to be deterministic.
@@ -67,8 +69,30 @@ function tables(text) {
   return out.join('\n\n');
 }
 
+// Presses Enter at the end of every line as Sakura does (a line break, then automatic
+// indentation: the spaces and tabs that start the line) and lists the edits of list continuation.
+function continuation(text) {
+  const source = text.split('\n');
+  const out = [];
+  for (let i = 0; i < source.length; i++) {
+    let indent = '';
+    while (indent.length < source[i].length && ' \t'.indexOf(source[i].charAt(indent.length)) !== -1) {
+      indent += source[i].charAt(indent.length);
+    }
+    const lines = source.slice(0, i + 1).concat([indent], source.slice(i + 1));
+    // Sakura does not count an empty last line.
+    if (lines[lines.length - 1] === '') lines.pop();
+    const edit = continuationEdit(parse(blockParser, lines.join('\n')), lines, i + 1, indent.length);
+    if (edit !== null) {
+      const range = edit.fromLine + ':' + edit.fromColumn + '-' + edit.toLine + ':' + edit.toColumn;
+      out.push(i + '\t' + range + '\t[' + edit.text + ']');
+    }
+  }
+  return out.join('\n');
+}
+
 /**
- * @param {'commonmark' | 'render' | 'outline' | 'tables' | 'reader' | 'reader-wide'} kind
+ * @param {'commonmark' | 'render' | 'outline' | 'tables' | 'reader' | 'reader-wide' | 'continuation'} kind
  * @param {string} input Markdown source
  * @returns {string}
  */
@@ -79,5 +103,6 @@ export function run(kind, input) {
   if (kind === 'tables') return tables(input);
   if (kind === 'reader') return reader(input, width);
   if (kind === 'reader-wide') return reader(input, wideWidth);
+  if (kind === 'continuation') return continuation(input);
   throw new Error('unknown kind ' + kind);
 }

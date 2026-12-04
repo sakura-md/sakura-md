@@ -15,6 +15,8 @@ It is an unofficial plugin, not part of the Sakura Editor project.
 - **Table formatter**: aligns the columns of the GFM table at the cursor.
   Column widths come from the editor's own character widths, so tables with East Asian
   characters line up on screen.
+- **List continuation**: Enter in a list or a block quote starts the next line with `-`, `2.`, `>`
+  and the like. Enter on an item with nothing but its marker removes the marker and leaves the list.
 - **Reader view**: switches the document to easy-to-read text with colored headings and tables
   drawn with lines, in the spirit of [glow](https://github.com/charmbracelet/glow) in the terminal.
 
@@ -54,6 +56,45 @@ One undo (Ctrl+Z) reverts the formatting.
 - Widths follow the editor font, so tables with ambiguous-width characters (○, ①, α) may differ from Prettier's
   output while still lining up in the editor.
 - Cell text is kept as written, and cells beyond the header's column count are kept.
+
+### List continuation
+
+In **File type settings → Screen**, set **Smart-Indent** to **Markdown (sakura-md)**.
+Enter on a list item or a quoted line then starts the next line with the same kind of marker:
+
+```text
+Before Enter (| is the cursor)    After Enter
+- item|                           - item
+                                  - |
+1. item|                          1. item
+                                  2. |
+> quote|                          > quote
+                                  > |
+- [ ] todo|                       - [ ] todo
+                                  - [ ] |
+- parent                          - parent
+  - nested|                         - nested
+                                    - |
+```
+
+Enter on an item with nothing but its marker removes the marker and leaves the list. A nested
+item becomes the next item of the outer list instead.
+
+```text
+Before Enter                      After Enter
+- item                            - item
+- |                               |
+- parent                          - parent
+  - nested                          - nested
+  - |                             - |
+```
+
+- Ordered lists get the next number (`9.` is followed by `10.`, `09.` by `10.`). Later items are not renumbered.
+- A checked task (`- [x]`) is followed by an unchecked one (`- [ ]`).
+- Enter in the middle of an item moves the text after the cursor behind the new marker.
+- Nothing is added in code blocks, HTML blocks, headings or tables (Sakura's auto indent stays as is).
+- One undo (Ctrl+Z) removes the added marker only; a second one removes the line break too.
+- Every Enter parses the whole document, so in documents of thousands of lines Enter takes a moment.
 
 ### Reader view
 

@@ -12,7 +12,7 @@ export default defineConfig([
   {
     // Code that runs inside Sakura Editor, where the editor provides these objects.
     files: ['src/sakura/**', 'src/plugin/**'],
-    languageOptions: { globals: { Editor: 'readonly', Plugin: 'readonly', Outline: 'readonly' } },
+    languageOptions: { globals: { Editor: 'readonly', Plugin: 'readonly', Outline: 'readonly', Indent: 'readonly' } },
   },
   {
     // Windows Script Host objects are created only by the wrappers in src/sakura.

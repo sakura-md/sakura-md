@@ -34,13 +34,13 @@ const DEVIATIONS = {
 function buildCases() {
   const cases = [];
   for (const example of spec.tests) {
-    for (const kind of ['commonmark', 'render', 'outline', 'tables', 'reader', 'reader-wide']) {
+    for (const kind of ['commonmark', 'render', 'outline', 'tables', 'reader', 'reader-wide', 'continuation']) {
       cases.push([`${kind}:${example.number}`, kind, example.markdown]);
     }
   }
   for (const name of fs.readdirSync(path.join(ROOT, 'test/fixtures')).sort()) {
     const markdown = fs.readFileSync(path.join(ROOT, 'test/fixtures', name), 'utf8');
-    for (const kind of ['render', 'outline', 'tables', 'reader', 'reader-wide'])
+    for (const kind of ['render', 'outline', 'tables', 'reader', 'reader-wide', 'continuation'])
       cases.push([`${kind}:fixtures/${name}`, kind, markdown]);
   }
   return cases.map(([id, kind, input]) => [id, kind, input, run(kind, input)]);

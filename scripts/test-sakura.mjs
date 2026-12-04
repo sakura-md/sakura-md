@@ -1,7 +1,8 @@
 // End-to-end test of the built handlers (dist/sakura-md/*.js) in a real Sakura Editor: each
 // handler runs in Sakura's WSH host against a real document through the real Editor object.
-// Only the objects Sakura provides to plugins alone (Outline, Plugin) are stood in for, because
-// a macro started with `sakura.exe -M` has no plugin context.
+// A macro started with `sakura.exe -M` has no plugin context, so the objects Sakura provides to
+// plugins alone (Outline, Plugin) are stood in for, except for the SmartIndent plug: its test
+// installs the plugin in a profile of its own and lets Sakura run the plug.
 //
 //   npm run build && node scripts/test-sakura.mjs
 import assert from 'node:assert/strict';
@@ -10,13 +11,23 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createParser, parse } from '../src/core/markdown.js';
+import { isDeepStrictEqual } from 'node:util';
+import { createBlockParser, createParser, parse } from '../src/core/markdown.js';
+import { continuationEdit } from '../src/core/list-continuation.js';
 import { extractHeadings } from '../src/core/outline.js';
 import { formatTable, splitRow } from '../src/core/table.js';
 import { mapLine, renderReader } from '../src/core/reader.js';
 import { parseSession, pathKey } from '../src/core/reader-session.js';
-import { es3Literal, runSakuraMacro, SAKURA_EXE, sakuraProfileFolder, TEST_PROFILE } from './lib/hosts.mjs';
-import { MESSAGES } from './lib/plugin-files.mjs';
+import {
+  createSakuraProfile,
+  es3Literal,
+  runSakuraMacro,
+  SAKURA_EXE,
+  sakuraProfileFolder,
+  TEST_PROFILE,
+  waitForProfileExit,
+} from './lib/hosts.mjs';
+import { MESSAGES, PLUGIN_FOLDER, PLUGIN_ID } from './lib/plugin-files.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PLUGIN = path.join(ROOT, 'dist/sakura-md');
@@ -330,6 +341,150 @@ function testReaderTypeImport(file) {
   console.log(`${file}: imported as the type "${added.get('szTypeName')}" for .${added.get('szTypeExts')} files`);
 }
 
+/** Changes values of an INI file as Sakura writes it; every key must be there already. */
+function setIni(file, changes) {
+  const text = fs.readFileSync(file, 'utf8');
+  const eol = text.includes('\r\n') ? '\r\n' : '\n';
+  const missing = new Set(
+    Object.entries(changes).flatMap(([section, values]) => Object.keys(values).map((key) => `[${section}] ${key}`)),
+  );
+  let section = '';
+  const lines = text.split(eol).map((line) => {
+    const header = /^\ufeff?\[(.+)\]$/.exec(line);
+    if (header) section = header[1];
+    const key = line.slice(0, line.indexOf('='));
+    if (header || !changes[section] || !Object.hasOwn(changes[section], key)) return line;
+    missing.delete(`[${section}] ${key}`);
+    return `${key}=${changes[section][key]}`;
+  });
+  assert.deepEqual([...missing], [], `keys in ${file}`);
+  fs.writeFileSync(file, lines.join(eol));
+}
+
+/** The type Sakura uses for files with an extension: the type that lists it, else the first. */
+function typeOfExtension(ini, extension) {
+  for (let i = 0; i < Number(ini.get('Other').get('nTypesCount')); i++) {
+    const extensions = (ini.get(`Types(${i})`).get('szTypeExts') ?? '').split(/[\s,;]+/);
+    if (extensions.includes(extension)) return i;
+  }
+  return 0;
+}
+
+/** Lines and cursor recorded by the macro: "TAG line $y $x escaped-lines". */
+function editorState(entry) {
+  const [line, y, x, ...rest] = entry.split(' ');
+  const lines = rest
+    .join(' ')
+    .split(' ')
+    .map((l) => unescape(l).replace(/\r\n$|\r$|\n$/, ''));
+  return { line: Number(line), cursor: [Number(y), Number(x)], lines };
+}
+
+/**
+ * Installs the built plugin in a profile of its own as the README tells users to (the plugin
+ * folder, the plugin enabled and added in 共通設定 → プラグイン, and the plugin's スマートインデント
+ * in the type settings of .md files), then presses Enter at the end of every line of
+ * test/fixtures/lists.md. Sakura runs the real SmartIndent plug, so nothing is stood in for.
+ */
+async function testListContinuation() {
+  const profile = `${TEST_PROFILE}-plugin`;
+  const profileDir = await createSakuraProfile(profile, work);
+  const iniFile = path.join(profileDir, 'sakura.ini');
+  const type = typeOfExtension(readIni(iniFile), 'md');
+  setIni(iniFile, {
+    Plugin: { EnablePlugin: 1, 'P[00].Name': PLUGIN_FOLDER, 'P[00].Id': PLUGIN_ID },
+    // The SmartIndent plug of the plugin in row 0: F_PLUGCOMMAND_FIRST (20000), as numbered by
+    // CPlug::GetPluginFunctionCode (sakura_core/plugin/CPlugin.h).
+    [`Types(${type})`]: { nSmartIndent: 20000 },
+  });
+  fs.cpSync(PLUGIN, path.join(profileDir, 'plugins', PLUGIN_FOLDER), { recursive: true });
+
+  const doc = path.join(work, 'lists.md');
+  fs.copyFileSync(path.join(ROOT, 'test/fixtures/lists.md'), doc);
+  const source = fs.readFileSync(doc, 'utf8');
+  const original = source.split('\n');
+  original.pop();
+  const macro = [
+    `var RESULT_FILE = ${es3Literal(resultFile)};`,
+    WRITE_RESULT,
+    'var out = [];',
+    "function state(tag, line) { out.push(tag + ' ' + line + ' ' + Editor.ExpandParameter('$y $x') + ' ' + documentLines()); }",
+    'function lineEnd(line) { Editor.MoveCursor(line, Editor.GetLineStr(line).replace(/[\\r\\n]+$/, "").length + 1, 0); }',
+    'var count = Editor.GetLineCount(0);',
+    'for (var i = 1; i <= count; i++) {',
+    '  lineEnd(i);',
+    '  var start = new Date().getTime();',
+    '  Editor.Char(13);',
+    "  out.push('TIME ' + (new Date().getTime() - start));",
+    "  state('AFTER', i);",
+    '  Editor.Undo();',
+    "  state('UNDO1', i);",
+    '  Editor.Undo();',
+    "  state('UNDO2', i);",
+    '}',
+    // Other characters leave the document to Sakura.
+    'lineEnd(3);',
+    'Editor.Char(97);',
+    "state('CHAR', 3);",
+    'Editor.Undo();',
+    "if (Editor.ExpandParameter('${U?1$:0$}') === '1') Editor.FileSave();",
+    'writeResult(out);',
+    'Editor.WinClose();',
+  ].join('\n');
+  const macroFile = path.join(work, 'list-continuation.macro.js');
+  fs.writeFileSync(macroFile, macro);
+  const lines = await runSakuraMacro(macroFile, resultFile, { documentFile: doc, profile, timeoutMs: 300000 });
+  await waitForProfileExit(profile);
+  fs.rmSync(profileDir, { recursive: true, force: true });
+
+  const record = (tag) => lines.filter((line) => line.startsWith(tag + ' ')).map((line) => line.slice(tag.length + 1));
+  const states = (tag) => record(tag).map(editorState);
+  const after = states('AFTER');
+  const undo1 = states('UNDO1');
+  const undo2 = states('UNDO2');
+  assert.equal(after.length, original.length, 'Enter pressed on every line');
+  const blockParser = createBlockParser();
+  let edits = 0;
+  for (let i = 0; i < original.length; i++) {
+    const at = `Enter at the end of line ${i + 1} ${JSON.stringify(original[i])}`;
+    assert.deepEqual(undo2[i].lines, original, `${at}: two undos restore the document`);
+    // The plug edits in an undo step of its own, after the line break: one undo shows the
+    // document as the plug saw it, unless the plug changed nothing.
+    const changed = !isDeepStrictEqual(undo1[i].lines, original);
+    const entered = changed ? undo1[i].lines : after[i].lines;
+    // What Sakura's Enter did: a line after the cursor's line with the automatic indentation.
+    const indentation = entered[i + 1];
+    assert.deepEqual([...entered.slice(0, i + 1), ...entered.slice(i + 2)], original, `${at}: one new line`);
+    assert.match(indentation, /^[ \t\u3000]*$/, `${at}: the new line holds only indentation`);
+
+    const edit = continuationEdit(parse(blockParser, entered.join('\n')), entered, i + 1, indentation.length);
+    if (edit === null) {
+      assert.equal(changed, false, `${at}: no edit expected`);
+      assert.deepEqual(after[i].cursor, [i + 2, indentation.length + 1], `${at}: cursor`);
+      continue;
+    }
+    edits++;
+    assert.equal(changed, true, `${at}: an edit expected`);
+    const text =
+      entered[edit.fromLine].slice(0, edit.fromColumn) + edit.text + entered[edit.toLine].slice(edit.toColumn);
+    const expected = [...entered.slice(0, edit.fromLine), text, ...entered.slice(edit.toLine + 1)];
+    assert.deepEqual(after[i].lines, expected, at);
+    assert.deepEqual(after[i].cursor, [edit.fromLine + 1, edit.fromColumn + edit.text.length + 1], `${at}: cursor`);
+  }
+  const typed = states('CHAR')[0];
+  const withA = [...original];
+  withA[2] += 'a';
+  assert.deepEqual(typed.lines, withA, 'another character only inserts itself');
+  assert.equal(fs.readFileSync(doc, 'utf8'), source, 'the document is restored');
+
+  const times = record('TIME').map(Number);
+  const average = Math.round(times.reduce((a, b) => a + b, 0) / times.length);
+  console.log(
+    `smart-indent.js: Enter on ${original.length} lines, ${edits} list continuations as expected, ` +
+      `${average} ms per Enter on average, ${Math.max(...times)} ms at most`,
+  );
+}
+
 console.log(`Sakura Editor: ${SAKURA_EXE}`);
 await testOutline();
 await testFormatTable('\r\n');
@@ -337,4 +492,5 @@ await testFormatTable('\n');
 await testReader();
 testReaderTypeImport('reader-type.ini');
 testReaderTypeImport('reader-type.en.ini');
+await testListContinuation();
 fs.rmSync(work, { recursive: true, force: true });

@@ -22,12 +22,17 @@ export function lineText(line) {
   return stripEol(Editor.GetLineStr(line));
 }
 
-/** The whole document with lines joined by '\n' (markdown-it normalizes line endings anyway). */
-export function documentText() {
+/** The lines of the document without their line endings. */
+export function documentLines() {
   const count = lineCount();
   const lines = [];
   for (let line = 1; line <= count; line++) lines.push(lineText(line));
-  return lines.join('\n');
+  return lines;
+}
+
+/** The whole document with lines joined by '\n' (markdown-it normalizes line endings anyway). */
+export function documentText() {
+  return documentLines().join('\n');
 }
 
 /** 1-based logical line of the cursor (ExpandParameter "$y"). */
@@ -96,6 +101,18 @@ export function replaceLines(first, last, lines) {
   Editor.MoveCursor(first, 1, 0);
   Editor.MoveCursor(last, lineText(last).length + 1, 1);
   Editor.InsText(lines.join(eol));
+}
+
+/**
+ * Replaces the text between two 1-based logical positions with `text` as one edit, which can
+ * span a line break, and leaves the cursor after the new text.
+ */
+export function replaceText(fromLine, fromColumn, toLine, toColumn, text) {
+  Editor.MoveCursor(fromLine, fromColumn, 0);
+  Editor.MoveCursor(toLine, toColumn, 1);
+  // InsText replaces the selection; with nothing to insert, Delete removes it.
+  if (text !== '') Editor.InsText(text);
+  else if (fromLine !== toLine || fromColumn !== toColumn) Editor.Delete();
 }
 
 /** Moves the cursor to a 1-based logical line and column without selecting. */

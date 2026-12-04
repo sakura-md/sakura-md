@@ -4,6 +4,7 @@
 const TEMPORARY_FOLDER = 2; // GetSpecialFolder: the TMP/TEMP folder
 const FOR_READING = 1;
 const UNICODE = -1; // TristateTrue: UTF-16 little endian with a byte order mark
+const ASCII = 0; // TristateFalse
 
 let fso = null;
 
@@ -52,6 +53,21 @@ export function writeText(path, text) {
   } finally {
     file.Close();
   }
+}
+
+/**
+ * Runs a script of the plugin (a built handler, which is ASCII) in the global scope, with the
+ * same Editor and Plugin objects as the calling script.
+ */
+export function runScriptFile(path) {
+  const file = fileSystem().OpenTextFile(path, FOR_READING, false, ASCII);
+  let source;
+  try {
+    source = file.ReadAll();
+  } finally {
+    file.Close();
+  }
+  new Function(source)();
 }
 
 /** Reads a file written by writeText. */

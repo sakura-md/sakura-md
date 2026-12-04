@@ -12,9 +12,14 @@ export const PLUGIN_ID = '{C1A56AE0-06AC-43FA-8D57-2855B8FFBEBD}';
 /** Folder name under Sakura's plugins folder, and the name of the plugin's option file. */
 export const PLUGIN_FOLDER = 'sakura-md';
 
-/** Handler scripts: [Plug] / [Command] entry -> source entry module under src/plugin. */
+/**
+ * Scripts built into the plugin folder: the [Plug] and [Command] handlers, and scripts a handler
+ * runs (`runBy`), each from an entry module under src/plugin.
+ */
 export const HANDLERS = [
   { file: 'outline.js', entry: 'src/plugin/outline.js' },
+  { file: 'smart-indent.js', entry: 'src/plugin/smart-indent.js' },
+  { file: 'list-continuation.js', entry: 'src/plugin/list-continuation.js', runBy: 'smart-indent.js' },
   { file: 'format-table.js', entry: 'src/plugin/format-table.js' },
   { file: 'reader.js', entry: 'src/plugin/reader.js' },
 ];
@@ -23,6 +28,7 @@ const TEXT = {
   ja: {
     description: 'Markdown の見出しアウトライン、表の整形、リーダー表示',
     outlineLabel: 'Markdown (sakura-md)',
+    smartIndentLabel: 'Markdown (sakura-md)',
     formatTable: 'Markdown の表を整形',
     toggleReader: 'Markdown のリーダー表示を切り替え',
     strings: [
@@ -35,6 +41,7 @@ const TEXT = {
   en: {
     description: 'Markdown heading outline, table formatter and reader view',
     outlineLabel: 'Markdown (sakura-md)',
+    smartIndentLabel: 'Markdown (sakura-md)',
     formatTable: 'Format Markdown table',
     toggleReader: 'Toggle Markdown reader view',
     strings: [
@@ -100,6 +107,8 @@ export function pluginDef(pkg) {
       [
         ['Outline', 'outline.js'],
         ['Outline.Label', text.outlineLabel],
+        ['SmartIndent', 'smart-indent.js'],
+        ['SmartIndent.Label', text.smartIndentLabel],
       ],
     ],
     [
@@ -130,7 +139,13 @@ export function pluginDefEnglish(pkg) {
         ['Url', pkg.url],
       ],
     ],
-    ['Plug', [['Outline.Label', text.outlineLabel]]],
+    [
+      'Plug',
+      [
+        ['Outline.Label', text.outlineLabel],
+        ['SmartIndent.Label', text.smartIndentLabel],
+      ],
+    ],
     [
       'Command',
       [

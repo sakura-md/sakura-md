@@ -9,3 +9,16 @@
 export function message(index) {
   return Plugin.GetString(index);
 }
+
+/** The plugin's folder (Plugin.GetPluginDir). */
+export function pluginFolder() {
+  return Plugin.GetPluginDir();
+}
+
+/**
+ * The character whose input started a SmartIndent plug, "\r" for Enter (Sakura plugin help:
+ * "SmartIndentオブジェクト", Indent.GetChar).
+ */
+export function typedCharacter() {
+  return Indent.GetChar();
+}
