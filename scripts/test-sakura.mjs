@@ -46,9 +46,9 @@ function documentLines() {
   return lines.join(' ');
 }`;
 
-async function testOutline() {
-  const doc = path.join(work, 'outline.md');
-  fs.copyFileSync(path.join(ROOT, 'test/fixtures/outline.md'), doc);
+async function testOutline(fixture) {
+  const doc = path.join(work, fixture);
+  fs.copyFileSync(path.join(ROOT, 'test/fixtures', fixture), doc);
   const macro = [
     `var RESULT_FILE = ${es3Literal(resultFile)};`,
     WRITE_RESULT,
@@ -72,7 +72,7 @@ async function testOutline() {
     expected.push(['AddFuncInfo2', h.line, 1, escape(h.text), h.depth].join(' '));
   }
   assert.deepEqual(calls, expected);
-  console.log(`outline.js: ${calls.length - 2} headings as expected`);
+  console.log(`outline.js (${fixture}): ${calls.length - 2} headings as expected`);
 }
 
 async function testFormatTable(eol) {
@@ -331,7 +331,8 @@ function testReaderTypeImport(file) {
 }
 
 console.log(`Sakura Editor: ${SAKURA_EXE}`);
-await testOutline();
+await testOutline('outline.md');
+await testOutline('front-matter.md');
 await testFormatTable('\r\n');
 await testFormatTable('\n');
 await testReader();

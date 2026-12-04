@@ -9,6 +9,7 @@
  * - bullets become `•`, block quotes get a `│ ` gutter, links show their text and then the URL,
  *   images show `Image: alt → url`
  * - tables are drawn with box-drawing lines
+ * - YAML front matter is left out, as glow removes it before rendering
  *
  * Code blocks get a `┃ ` gutter (glamour indents them and relies on a background color, which
  * needs a marker for line-based coloring). Line breaks inside a paragraph are kept, which the
@@ -311,6 +312,7 @@ function renderBlock(node, width) {
     case 'table_open':
       lines = renderTable(node, width);
       break;
+    case 'front_matter':
     default:
       return { lines: [], anchors: [] };
   }

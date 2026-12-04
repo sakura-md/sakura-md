@@ -1,4 +1,5 @@
 import MarkdownIt from 'markdown-it';
+import frontMatter from './front-matter.js';
 import tableSource from './table-source.js';
 
 /**
@@ -6,12 +7,14 @@ import tableSource from './table-source.js';
  * formatter and the reader view always agree on what the document means.
  *
  * markdown-it's "default" preset is CommonMark plus the GFM table and strikethrough extensions.
- * Raw HTML is recognised (`html: true`) so that HTML blocks are not misread as Markdown.
+ * Raw HTML is recognised (`html: true`) so that HTML blocks are not misread as Markdown. YAML
+ * front matter at the start of the document is one `front_matter` block, which the outline and
+ * the reader view skip (ADR 0005).
  *
  * @returns {MarkdownIt}
  */
 export function createParser() {
-  return new MarkdownIt('default', { html: true }).use(tableSource);
+  return new MarkdownIt('default', { html: true }).use(frontMatter).use(tableSource);
 }
 
 /**
