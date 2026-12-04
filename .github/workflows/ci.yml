@@ -69,6 +69,8 @@ jobs:
         run: node scripts/test-jscript.mjs --host sakura
       - name: End-to-end test of the plugin in Sakura Editor
         run: npm run test:sakura
+      - name: Measure plug memory (experiment)
+        run: node scripts/measure-plug-leak.mjs
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: matrix.os == 'windows-2025'
         with:
