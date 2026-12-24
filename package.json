@@ -32,7 +32,7 @@
     "es-map": "^2.0.1",
     "es5-shim": "^4.6.7",
     "function.prototype.name": "^1.2.0",
-    "markdown-it": "^14.3.3",
+    "markdown-it": "^14.3.4",
     "string.fromcodepoint": "^1.0.3",
     "string.prototype.at": "^1.0.6",
     "string.prototype.startswith": "^1.0.1"
